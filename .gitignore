@@ -1,0 +1,13 @@
+# Python bytecode and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local editor and test-runner files
+.vscode/
+.pytest_cache/
+
+# Generated experiment data
+data/
+results/

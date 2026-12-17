@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Thin wrapper so the program can be run exactly as the brief specifies:
+#   ./run_algorithm --algorithm <name> --input <file>
+exec python3 "$(dirname "$0")/src/run_algorithm.py" "$@"
