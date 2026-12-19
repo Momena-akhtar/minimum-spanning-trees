@@ -111,15 +111,22 @@ smaller, which matters for interpreted Python loops.
 **Comparison.** Kruskal is O(m log m) and heap Prim is O(m log n). On a dense graph
 (m = Θ(n²)) both become Θ(n² log n), which is a log n factor worse than this version. On a
 sparse graph (m = Θ(n)) both become Θ(n log n), which is much better than Θ(n²). So
-asymptotically, matrix Prim should win only on dense graphs. Constant factors matter here,
-though:
-- Kruskal's dominant step is Python's `sorted()`, which runs in C.
+asymptotically, matrix Prim should win only on dense graphs.
+
+Constant factors decide whether that shows up at the sizes we can run. The proposal
+therefore requires all three algorithms in pure Python. On `master` at the time of
+writing, Kruskal sorts with the built-in `sorted()`, which runs in C. With that sort,
+Kruskal was faster on every graph we tried, including dense ones: 707 ms against 1,757 ms
+for matrix Prim on a dense graph with n = 2000. A plain-Python merge sort in Kruskal
+reverses the dense result (8,373 ms against 1,757 ms) while Kruskal still wins on sparse
+graphs, which is what the bounds predict. See `docs/TEAM_NOTES.md`, item 1.
+
+Two smaller effects remain in any version:
 - Kruskal stops as soon as it has n − 1 edges, which on random dense graphs happens long
   before the last sorted edge.
-- Matrix Prim has to read all m input edges to build `W`, and its pass is an interpreted
-  loop.
-
-The experiments show where, or whether, the crossover happens at the sizes we can run.
+- Matrix Prim has to read all m input edges to build `W`, so its time on a dense graph is
+  a constant factor above its time on a sparse graph with the same n, even though both are
+  Θ(n²).
 
 ## 4. Space complexity: Θ(n²)
 
