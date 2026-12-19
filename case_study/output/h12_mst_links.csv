@@ -1,0 +1,21 @@
+u,v,length_m,u_name,v_name
+8,9,100,Central Library,Main Office (Admin)
+4,7,128,SADA,ASAB
+13,16,136,RIMMS,Central Mosque
+4,11,156,SADA,IGIS
+11,13,171,IGIS,RIMMS
+4,17,187,SADA,Concordia-1 (C1)
+1,5,203,NBS,S3H
+5,19,203,S3H,Girls Hostels
+12,17,211,IESE,Concordia-1 (C1)
+0,1,232,SEECS (server room),NBS
+0,8,249,SEECS (server room),Central Library
+10,19,293,NSTP,Girls Hostels
+6,18,300,NICE,Boys Hostels
+10,14,348,NSTP,Medical Centre
+9,15,356,Main Office (Admin),Sports Complex
+1,17,369,NBS,Concordia-1 (C1)
+3,12,434,SCME,IESE
+0,18,469,SEECS (server room),Boys Hostels
+10,20,502,NSTP,Main Gate (Gate 1)
+2,18,641,SMME,Boys Hostels

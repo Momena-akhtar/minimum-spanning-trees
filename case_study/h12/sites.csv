@@ -1,0 +1,22 @@
+id,name,kind,lat,lon,x_m,y_m,osm_feature
+0,SEECS (server room),school,33.642623,72.990564,1071.7,953.5,SEECS PG Block
+1,NBS,school,33.644103,72.991337,1143.3,1117.1,NUST Business School
+2,SMME,school,33.636179,72.98939,962.9,240.9,School of Mechanical and Manufacturing Engineering
+3,SCME,school,33.649104,72.993027,1299.9,1670.1,School of Chemical and Materials Engineering
+4,SADA,school,33.645972,72.988814,909.5,1323.8,SADA
+5,S3H,school,33.644356,72.992998,1297.3,1145.1,S3H
+6,NICE,school,33.640704,72.985235,577.8,741.3,NICE
+7,ASAB,school,33.646364,72.987861,821.2,1367.1,ASAB
+8,Central Library,library,33.642037,72.992513,1252.3,888.7,NUST Central Library
+9,Main Office (Admin),admin,33.642552,72.993074,1304.3,945.6,NUST Main Office
+10,NSTP,admin,33.646224,72.996443,1616.5,1351.7,NUST Science and Technology Park
+11,IGIS,school,33.644985,72.988266,858.7,1214.7,IGIS
+12,IESE,school,33.6479,72.98972,993.5,1537.0,IESE
+13,RIMMS,school,33.64436,72.987054,746.4,1145.5,RIMMS
+14,Medical Centre,services,33.644119,72.997872,1749.0,1118.9,Nust Medical Center
+15,Sports Complex,services,33.64126,72.995598,1538.2,802.8,Sports Complex
+16,Central Mosque,services,33.644047,72.985989,647.7,1110.9,Masjid-e-Rehmat
+17,Concordia-1 (C1),services,33.646496,72.990236,1041.3,1381.7,Concordia-1
+18,Boys Hostels,hostel,33.64041,72.987701,806.4,708.8,Ghazali Hostel Area
+19,Girls Hostels,hostel,33.645033,72.994472,1433.9,1220.0,Ayesha Hostel
+20,Main Gate (Gate 1),admin,33.648993,72.99898,1851.6,1657.8,Gate-01

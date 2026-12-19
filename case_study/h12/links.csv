@@ -1,0 +1,59 @@
+u,v,length_m,straight_m,u_name,v_name
+0,1,232,179,SEECS (server room),NBS
+0,5,385,296,SEECS (server room),S3H
+0,8,249,192,SEECS (server room),Central Library
+0,9,303,233,SEECS (server room),Main Office (Admin)
+0,11,438,337,SEECS (server room),IGIS
+0,13,491,378,SEECS (server room),RIMMS
+0,18,469,361,SEECS (server room),Boys Hostels
+1,4,406,312,NBS,SADA
+1,5,203,157,NBS,S3H
+1,8,329,253,NBS,Central Library
+1,9,306,235,NBS,Main Office (Admin)
+1,11,391,301,NBS,IGIS
+1,13,517,398,NBS,RIMMS
+1,17,369,284,NBS,Concordia-1 (C1)
+1,19,401,308,NBS,Girls Hostels
+2,18,641,493,SMME,Boys Hostels
+3,10,584,449,SCME,NSTP
+3,12,434,334,SCME,IESE
+3,17,504,387,SCME,Concordia-1 (C1)
+3,20,717,552,SCME,Main Gate (Gate 1)
+4,7,128,98,SADA,ASAB
+4,11,156,120,SADA,IGIS
+4,12,298,229,SADA,IESE
+4,13,314,242,SADA,RIMMS
+4,16,439,337,SADA,Central Mosque
+4,17,187,144,SADA,Concordia-1 (C1)
+5,8,338,260,S3H,Central Library
+5,9,260,200,S3H,Main Office (Admin)
+5,10,494,380,S3H,NSTP
+5,17,453,349,S3H,Concordia-1 (C1)
+5,19,203,156,S3H,Girls Hostels
+6,13,569,438,NICE,RIMMS
+6,16,489,376,NICE,Central Mosque
+6,18,300,231,NICE,Boys Hostels
+7,11,204,157,ASAB,IGIS
+7,12,315,242,ASAB,IESE
+7,13,304,234,ASAB,RIMMS
+7,16,402,309,ASAB,Central Mosque
+7,17,287,221,ASAB,Concordia-1 (C1)
+8,9,100,77,Central Library,Main Office (Admin)
+8,15,388,299,Central Library,Sports Complex
+8,19,491,378,Central Library,Girls Hostels
+9,15,356,274,Main Office (Admin),Sports Complex
+9,19,395,303,Main Office (Admin),Girls Hostels
+10,14,348,268,NSTP,Medical Centre
+10,19,293,225,NSTP,Girls Hostels
+10,20,502,386,NSTP,Main Gate (Gate 1)
+11,12,454,349,IGIS,IESE
+11,13,171,132,IGIS,RIMMS
+11,16,306,235,IGIS,Central Mosque
+11,17,322,247,IGIS,Concordia-1 (C1)
+12,17,211,162,IESE,Concordia-1 (C1)
+13,16,136,105,RIMMS,Central Mosque
+13,17,491,378,RIMMS,Concordia-1 (C1)
+14,15,494,380,Medical Centre,Sports Complex
+14,19,430,331,Medical Centre,Girls Hostels
+14,20,713,549,Medical Centre,Main Gate (Gate 1)
+16,18,562,432,Central Mosque,Boys Hostels
