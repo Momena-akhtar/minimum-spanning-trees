@@ -1,0 +1,62 @@
+NUST H-12 campus fibre network
+Sites (n): 21    candidate links (m): 58    graph file: case_study\h12\h12_fibre.txt
+
+Algorithm results (same input for every algorithm)
+  kruskal      total =  5688 m   median time =  34.100 us   peak memory =  2.1 KiB   valid = yes
+  prim_matrix  total =  5688 m   median time =  81.200 us   peak memory = 10.2 KiB   valid = yes
+  Cross-check: all algorithms agree
+
+Links to lay (from Kruskal; other algorithms may pick a different tree of equal length when costs tie)
+  Central Library          -- Main Office (Admin)        100 m
+  SADA                     -- ASAB                       128 m
+  RIMMS                    -- Central Mosque             136 m
+  SADA                     -- IGIS                       156 m
+  IGIS                     -- RIMMS                      171 m
+  SADA                     -- Concordia-1 (C1)           187 m
+  NBS                      -- S3H                        203 m
+  S3H                      -- Girls Hostels              203 m
+  IESE                     -- Concordia-1 (C1)           211 m
+  SEECS (server room)      -- NBS                        232 m
+  SEECS (server room)      -- Central Library            249 m
+  NSTP                     -- Girls Hostels              293 m
+  NICE                     -- Boys Hostels               300 m
+  NSTP                     -- Medical Centre             348 m
+  Main Office (Admin)      -- Sports Complex             356 m
+  NBS                      -- Concordia-1 (C1)           369 m
+  SCME                     -- IESE                       434 m
+  SEECS (server room)      -- Boys Hostels               469 m
+  NSTP                     -- Main Gate (Gate 1)         502 m
+  SMME                     -- Boys Hostels               641 m
+  TOTAL                                                5688 m
+
+Baseline: a separate cable from SEECS (server room) to every site along its shortest route
+  NBS                        232 m
+  Central Library            249 m
+  Main Office (Admin)        303 m
+  S3H                        385 m
+  IGIS                       438 m
+  Boys Hostels               469 m
+  RIMMS                      491 m
+  Girls Hostels              588 m
+  SADA                       594 m
+  Concordia-1 (C1)           601 m
+  Central Mosque             627 m
+  Sports Complex             637 m
+  ASAB                       642 m
+  NICE                       769 m
+  IESE                       812 m
+  NSTP                       879 m
+  Medical Centre            1018 m
+  SCME                      1105 m
+  SMME                      1110 m
+  Main Gate (Gate 1)        1381 m
+  TOTAL                    13330 m
+
+Interpretation
+  The MST connects all 21 sites with 5688 m of cable, 7642 m (57.3%) less than the star design (13330 m).
+  Branching sites (3 or more links): SEECS (server room) (3), NBS (3), SADA (3), NSTP (3), Concordia-1 (C1) (3), Boys Hostels (3)
+  End-of-line sites (a single link; one cable cut isolates them): SMME, SCME, NICE, ASAB, Medical Centre, Sports Complex, Central Mosque, Main Gate (Gate 1)
+  A tree has no redundancy: any single cut disconnects part of the campus. The MST is the
+  cheapest backbone; a real design would add a few redundant links on top of it.
+
+Environment: Python 3.12.14 on Windows-11-10.0.26300-SP0, repeats = 7

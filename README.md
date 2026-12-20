@@ -43,3 +43,23 @@ Graph generation supports sparse, medium, dense, complete, chain, and
 disconnected families, with distinct, tied, or equal edge weights. See
 `python3 src/generate_graphs.py --help` and
 `python3 src/run_algorithm.py --help` for all command-line options.
+
+## Prim with an adjacency matrix, case study, and results (Muhammad Muqtasid)
+
+- `src/mst/prim_matrix.py`: Prim's algorithm on an n × n cost matrix, Θ(n²) time and
+  space. Registered automatically as `prim_matrix`, so
+  `python3 src/run_algorithm.py --algorithm all --input <file>` compares it with Kruskal.
+  Correctness and complexity: `docs/prim_matrix_analysis.md`.
+- `src/case_study.py`: the NUST H-12 campus fibre-network case study (21 sites, positions
+  from OpenStreetMap). It writes a report, the chosen links and a map to
+  `case_study/output/`. Data and validation, including a 7-site hand check:
+  `docs/case_study.md`.
+
+  ```bash
+  python3 src/case_study.py
+  python3 src/case_study.py --subset 0,1,5,8,9,15,19 --tag 7site
+  ```
+- `src/plot_results.py`: turns a raw experiment CSV into summary tables and figures in
+  `results/`. The column format is documented at the top of the file.
+- Tests: `python3 -m pytest tests` (needs `pytest`; the plotting test also needs
+  `matplotlib`, and one cross-check uses `networkx` if installed).
