@@ -35,9 +35,16 @@ straight line, and 1.3 is a typical allowance for that detour. Routing along the
 OpenStreetMap footpath network was tried first and dropped: too many campus walkways are
 missing from the map. For example, SADA to ASAB came out at 555 m by mapped paths but is
 98 m in a straight line, and the Sports Complex's paths join the rest of the network only
-through a 2 km detour. **Before submission, the `length_m` values can be replaced with
-lengths measured along paths on Google Maps**, as the proposal says. Edit the column and
-rerun `src/case_study.py`; nothing else needs to change.
+through a 2 km detour. The proposal planned to measure lengths on Google Maps. We
+dropped that too, because Google Maps rounds walking distances to the nearest 100 m.
+Most links here are 100–600 m long, so that rounding would make many of them tie and
+would be less precise than the estimate for the shortest links.
+
+*Limitation.* The totals in §5 are estimates of real cable length, not surveyed
+values. The structure of the answer (which links to lay and which ones are critical)
+depends only on the order of the link lengths, and the 1.3 factor scales every length
+by the same amount, so it does not change the tree. To use surveyed lengths, edit
+`length_m` in `links.csv` and rerun `src/case_study.py`; nothing else needs to change.
 
 ## 3. Mapping the data to the algorithm's input
 

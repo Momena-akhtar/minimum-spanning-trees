@@ -155,8 +155,9 @@ python3 src/case_study.py --subset 0,1,5,8,9,15,19 --tag 7site
 
 Data is in `case_study/h12/`. The report, chosen links and map are in
 `case_study/output/`. Modelling, assumptions, validation and interpretation are in
-`docs/case_study.md`. Link lengths are 1.3 × straight-line distance. To use measured
-lengths, edit `length_m` in `case_study/h12/links.csv` and rerun.
+`docs/case_study.md`. Link lengths are estimated as 1.3 × the straight-line distance, a stated
+assumption and limitation explained in `docs/case_study.md` §2. To use surveyed lengths,
+edit `length_m` in `case_study/h12/links.csv` and rerun.
 
 ## Repository layout
 
