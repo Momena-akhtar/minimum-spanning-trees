@@ -1,0 +1,210 @@
+{
+  "timestamp_utc": "2026-12-20T10:07:42+00:00",
+  "python_version": "3.14.4",
+  "python_implementation": "CPython",
+  "python_build": "main Aug 20 2026 10:41:58",
+  "os": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
+  "machine": "x86_64",
+  "cpu_model": "Intel(R) Core(TM) i7-8665U CPU @ 1.90GHz",
+  "logical_cpus": 8,
+  "total_ram_gib": 14.9,
+  "timer": "time.perf_counter_ns",
+  "timer_implementation": "clock_gettime(CLOCK_MONOTONIC)",
+  "timer_resolution_s": 1e-09,
+  "timer_monotonic": true,
+  "plan": "full",
+  "options": {
+    "seeds": 5,
+    "repeats": 7,
+    "time_limit_s": 60.0,
+    "measure_memory": true,
+    "algorithms": [
+      "kruskal",
+      "prim_heap",
+      "prim_matrix"
+    ],
+    "max_n": null
+  },
+  "series": [
+    {
+      "group": "main",
+      "family": "sparse",
+      "weights": "distinct",
+      "sizes": [
+        100,
+        250,
+        500,
+        1000,
+        2000,
+        4000
+      ],
+      "exclude": []
+    },
+    {
+      "group": "main",
+      "family": "sparse",
+      "weights": "tied",
+      "sizes": [
+        100,
+        250,
+        500,
+        1000,
+        2000,
+        4000
+      ],
+      "exclude": []
+    },
+    {
+      "group": "main",
+      "family": "medium",
+      "weights": "distinct",
+      "sizes": [
+        100,
+        250,
+        500,
+        1000,
+        2000,
+        4000
+      ],
+      "exclude": []
+    },
+    {
+      "group": "main",
+      "family": "medium",
+      "weights": "tied",
+      "sizes": [
+        100,
+        250,
+        500,
+        1000,
+        2000,
+        4000
+      ],
+      "exclude": []
+    },
+    {
+      "group": "main",
+      "family": "dense",
+      "weights": "distinct",
+      "sizes": [
+        100,
+        250,
+        500,
+        1000,
+        2000,
+        4000
+      ],
+      "exclude": []
+    },
+    {
+      "group": "main",
+      "family": "dense",
+      "weights": "tied",
+      "sizes": [
+        100,
+        250,
+        500,
+        1000,
+        2000,
+        4000
+      ],
+      "exclude": []
+    },
+    {
+      "group": "large",
+      "family": "sparse",
+      "weights": "distinct",
+      "sizes": [
+        8000,
+        12000,
+        16000,
+        20000
+      ],
+      "exclude": [
+        "prim_matrix"
+      ]
+    },
+    {
+      "group": "large",
+      "family": "sparse",
+      "weights": "tied",
+      "sizes": [
+        8000,
+        12000,
+        16000,
+        20000
+      ],
+      "exclude": [
+        "prim_matrix"
+      ]
+    },
+    {
+      "group": "adverse",
+      "family": "complete",
+      "weights": "distinct",
+      "sizes": [
+        500,
+        1000,
+        2000,
+        4000
+      ],
+      "exclude": []
+    },
+    {
+      "group": "adverse",
+      "family": "disconnected",
+      "weights": "distinct",
+      "sizes": [
+        100,
+        250,
+        500,
+        1000,
+        2000,
+        4000
+      ],
+      "exclude": []
+    },
+    {
+      "group": "adverse",
+      "family": "chain",
+      "weights": "distinct",
+      "sizes": [
+        100,
+        250,
+        500,
+        1000,
+        2000,
+        4000
+      ],
+      "exclude": []
+    },
+    {
+      "group": "adverse",
+      "family": "sparse",
+      "weights": "equal",
+      "sizes": [
+        100,
+        250,
+        500,
+        1000,
+        2000,
+        4000
+      ],
+      "exclude": []
+    },
+    {
+      "group": "adverse",
+      "family": "dense",
+      "weights": "equal",
+      "sizes": [
+        100,
+        250,
+        500,
+        1000,
+        2000,
+        4000
+      ],
+      "exclude": []
+    }
+  ]
+}
