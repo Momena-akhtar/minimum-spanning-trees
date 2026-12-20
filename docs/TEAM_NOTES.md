@@ -3,6 +3,12 @@
 From: Muhammad Muqtasid (branch `muqtasid/prim-matrix-case-study`)
 For: Momena Akhtar (Kruskal, generator, timing code); one item for Zayyan Ahmed.
 
+> **Status (Momena):** items 1–3 are done on `momena/pure-python-kruskal-experiments`:
+> Kruskal now uses a Python merge sort (`ops["sort_comparisons"]` added),
+> `src/run_experiments.py` exists, `docs/kruskal_analysis.md` is written, `data/` and
+> `results/` are no longer ignored, and `timing.py` reads the CPU model and RAM on Windows
+> and macOS. Item 4 (heap Prim, `heapq`) is still open for Zayyan.
+
 These came up while integrating matrix Prim, the case study and the plotting script with
 `master`. None of them is changed on this branch: each one is your call. Line numbers
 refer to `master` at commit 474a96d.

@@ -173,6 +173,8 @@ def environment_info() -> dict[str, object]:
 
 
 def _cpu_model() -> str:
+    """Marketing name of the CPU, e.g. 'Intel(R) Core(TM) i7-1165G7 @ 2.80GHz'."""
+    # Linux
     try:
         with open("/proc/cpuinfo") as fh:
             for line in fh:
@@ -180,10 +182,53 @@ def _cpu_model() -> str:
                     return line.split(":", 1)[1].strip()
     except OSError:
         pass
+    # Windows: platform.processor() only gives a family string there, so read
+    # the model name from the registry (standard library, no extra packages).
+    if sys.platform == "win32":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE,
+                                r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as key:
+                return str(winreg.QueryValueEx(key, "ProcessorNameString")[0]).strip()
+        except OSError:
+            pass
+    # macOS
+    if sys.platform == "darwin":
+        try:
+            import subprocess
+            out = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"],
+                                 capture_output=True, text=True, timeout=5).stdout.strip()
+            if out:
+                return out
+        except (OSError, subprocess.SubprocessError):
+            pass
     return platform.processor() or "unknown"
 
 
 def _total_ram_gib() -> float | None:
+    """Installed RAM in GiB, or None if it cannot be determined."""
+    if sys.platform == "win32":
+        # os.sysconf does not exist on Windows; ask the kernel directly.
+        try:
+            import ctypes
+
+            class _MemoryStatusEx(ctypes.Structure):
+                _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                            ("ullTotalPhys", ctypes.c_ulonglong),
+                            ("ullAvailPhys", ctypes.c_ulonglong),
+                            ("ullTotalPageFile", ctypes.c_ulonglong),
+                            ("ullAvailPageFile", ctypes.c_ulonglong),
+                            ("ullTotalVirtual", ctypes.c_ulonglong),
+                            ("ullAvailVirtual", ctypes.c_ulonglong),
+                            ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+
+            status = _MemoryStatusEx()
+            status.dwLength = ctypes.sizeof(_MemoryStatusEx)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+                return round(status.ullTotalPhys / 2**30, 1)
+        except (OSError, AttributeError):
+            pass
+        return None
     try:
         return round(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30, 1)
     except (ValueError, OSError, AttributeError):

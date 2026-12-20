@@ -8,6 +8,7 @@ venv/
 .vscode/
 .pytest_cache/
 
-# Generated experiment data
-data/
-results/
+# Experiment data (data/raw/) and figures (results/) are NOT ignored: the brief
+# requires raw results and figures in the submission package.
+# Smoke-test output from `run_experiments.py --plan quick --out data/quick/...`:
+data/quick/
