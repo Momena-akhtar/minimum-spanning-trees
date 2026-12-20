@@ -67,6 +67,20 @@ disconnected families, with distinct, tied, or equal edge weights. See
 - Tests: `python3 -m pytest tests` (needs `pytest`; the plotting test also needs
   `matplotlib`, and one cross-check uses `networkx` if installed).
 
+## Prim with a binary heap, output checker, and reference tests (Zayyan Ahmed)
+
+- `src/mst/prim_heap.py`: Prim's algorithm on an adjacency list with a binary min-heap
+  and lazy deletion, O(m log n) time and O(n + m) space. The heap is written in Python,
+  not taken from `heapq`, to keep the comparison pure Python. Registered automatically as
+  `prim_heap`. Correctness, complexity and the `heapq` decision:
+  `docs/prim_heap_analysis.md`.
+- `src/mst/checker.py`: checks any result without running an MST algorithm. It checks
+  that the edges come from the input, contain no cycle and span every component, that
+  the total and `connected` flag are right, and that the result is minimum (cycle
+  property). `run_algorithm` runs it after every algorithm and prints `Checker : OK`.
+- `tests/test_reference.py`: runs every registered algorithm against brute force over all
+  spanning trees (up to 8 vertices), against NetworkX, and through the checker.
+
 ## Experiments
 
 `src/run_experiments.py` runs every registered algorithm on seeded generated graphs and

@@ -9,6 +9,9 @@ Standard command-line form required by the project brief:
 The report identifies the algorithm, input size, result summary, median
 execution time and peak memory. Use --algorithm all to run every registered
 algorithm on the same input and confirm that they agree on the total weight.
+Every result is then checked by src/mst/checker.py (structure always; the
+cycle-property optimality test too when n <= CHECK_OPTIMALITY_MAX_N), outside
+the timed runs.
 """
 
 from __future__ import annotations
@@ -17,10 +20,13 @@ import argparse
 import sys
 from pathlib import Path
 
+from mst.checker import check_result
 from mst.graph import GraphFormatError, MSTResult, read_graph
 from mst.registry import ALGORITHMS, get_algorithm
 from mst.timing import (DEFAULT_REPEATS, DEFAULT_TIME_LIMIT_S, Measurement, format_bytes,
                         format_ns, measure)
+
+CHECK_OPTIMALITY_MAX_N = 2000   # the optimality test is O(n^2): skip it on larger inputs
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -88,6 +94,7 @@ def main(argv: list[str] | None = None) -> int:
 
     names = list(ALGORITHMS) if args.algorithm == "all" else [args.algorithm]
     totals: dict[str, int] = {}
+    failed = False
     for i, name in enumerate(names):
         if i:
             print()
@@ -95,6 +102,16 @@ def main(argv: list[str] | None = None) -> int:
                        repeats=args.repeats, measure_memory=not args.no_memory,
                        time_limit_s=args.time_limit)
         report(args.input, meas, args.show_edges)
+        optimality = graph.n <= CHECK_OPTIMALITY_MAX_N
+        problems = check_result(graph.n, graph.edges, meas.result, optimality=optimality)
+        if problems:
+            failed = True
+            print("Checker        : FAILED")
+            for p in problems[:10]:
+                print(f"    {p}")
+        else:
+            print("Checker        : OK (" + ("structure and optimality" if optimality
+                                             else f"structure only; optimality skipped for n > {CHECK_OPTIMALITY_MAX_N}") + ")")
         totals[name] = meas.result.total_weight
         if args.output:
             out = args.output if len(names) == 1 else args.output.with_stem(f"{args.output.stem}_{name}")
@@ -108,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             print(f"Cross-check    : MISMATCH {totals}")
             return 1
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
