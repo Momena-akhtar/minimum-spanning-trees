@@ -1,103 +1,184 @@
-# Minimum Spanning Trees
+# Minimum Spanning Trees: Kruskal, heap Prim and matrix Prim
 
-A Python project for finding a minimum-cost way to connect the vertices of a
-weighted, undirected graph. The current implementation provides Kruskal's
-algorithm, using a disjoint-set (union-find) structure. It also includes graph
-generators and tools for measuring runtime and memory use.
+CS-251 Design and Analysis of Algorithms, semester project, **Topic T4: Minimum spanning
+trees**. Group 07, BSCS-13A. Submitted to Dr. Adnan Rashid.
 
-## Project structure
+**Central question:** which MST algorithm suits which input, and why? We implement the
+three prescribed algorithms in pure Python, so that the comparison is fair. We prove them
+correct, tie their bounds to the code, and compare them on controlled sparse, medium,
+near-complete and adverse graphs. We also apply them to a fibre network for the NUST
+H-12 campus.
 
-- `src/mst/graph.py` defines the graph format and shared result type.
-- `src/mst/disjoint_set.py` implements the union-find data structure.
-- `src/mst/kruskal.py` implements Kruskal's algorithm, with a merge sort written in
-  Python so all algorithms are compared in pure Python. Correctness and complexity:
-  `docs/kruskal_analysis.md`.
-- `src/mst/generators.py` creates repeatable sample graphs.
-- `src/mst/timing.py` measures algorithm runtime and memory.
-- `src/mst/registry.py` lists the algorithms available to the command-line tool.
-- `src/generate_graphs.py` writes generated graphs to files.
-- `src/run_algorithm.py` runs an algorithm on a graph file.
-- `src/run_experiments.py` runs the controlled experiments and writes the raw results.
-- `run_algorithm` is a small shell wrapper for the command-line tool.
+## Team and contributions
 
-## Run it
+| Member | Implementation | Analysis and evidence |
+|---|---|---|
+| Momena Akhtar (455897) | Kruskal with disjoint sets (`src/mst/kruskal.py`, `disjoint_set.py`), graph model and generators (`graph.py`, `generators.py`), timing harness (`timing.py`), experiment driver (`src/run_experiments.py`), command-line tool | `docs/kruskal_analysis.md`, `tests/test_kruskal.py`, `tests/test_run_experiments.py` |
+| Zayyan Ahmed (458757) | Prim with a binary heap (`src/mst/prim_heap.py`), output checker (`src/mst/checker.py`) | `docs/prim_heap_analysis.md`, correctness proofs, reference tests (`tests/test_reference.py`, `test_prim_heap.py`, `test_checker.py`) |
+| Muhammad Muqtasid (455646) | Prim with an adjacency matrix (`src/mst/prim_matrix.py`), case study (`src/case_study.py`, `src/build_case_links.py`), results plotting (`src/plot_results.py`) | `docs/prim_matrix_analysis.md`, `docs/case_study.md`, `tests/test_prim_matrix.py`, `test_case_study.py`, `test_plot_results.py` |
 
-The project uses Python 3 and its standard library; no extra packages are
-needed. From the project folder, generate a sample graph and run Kruskal:
+## Problem
+
+**Input:** an undirected graph with n vertices (0 … n − 1) and m edges, each with a
+non-negative integer cost. **Output:** n − 1 edges that connect every vertex at the
+least total cost, and that total. If the graph is disconnected, this is reported, and the
+minimum spanning forest is returned instead. Parallel edges and self-loops are accepted.
+The full model is in `src/mst/graph.py`.
+
+## Algorithms
+
+| Algorithm | Representation | Time | Space | Analysis |
+|---|---|---|---|---|
+| Kruskal | edge list, sorted by a merge sort written in Python; disjoint sets with union by rank and path compression | O(m log m) | Θ(n + m) | `docs/kruskal_analysis.md` |
+| Prim, binary heap | adjacency list; binary min-heap written in Python, with lazy deletion | O(m log n) | O(n + m) | `docs/prim_heap_analysis.md` |
+| Prim, matrix | n × n cost matrix; one scan of the remaining vertices per step | Θ(n²) | Θ(n²) | `docs/prim_matrix_analysis.md` |
+
+No algorithm uses C-implemented helpers for its main work: Kruskal does not use
+`sorted()`, and heap Prim does not use `heapq`. Each analysis document gives pseudocode,
+a cut-property proof with a loop invariant, and time and space bounds tied to the code. It
+also explains this pure-Python choice with measurements.
+
+## Requirements
+
+- Python 3.11 or later (tested with 3.11 and 3.14).
+- The algorithms and the command-line tools need only the standard library. Tests,
+  figures and the NetworkX cross-check need the packages in `requirements.txt`:
 
 ```bash
-python3 src/generate_graphs.py --family sparse --n 10 --seed 1 --out /tmp/mst-demo.txt
-python3 src/run_algorithm.py --algorithm kruskal --input /tmp/mst-demo.txt
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-The output reports whether the graph is connected, the minimum spanning tree
-or forest weight, timing, memory, and operation counts. To display the chosen
-edges, add `--show-edges`. The `run_algorithm` shell wrapper can also be run
-with `bash run_algorithm --algorithm kruskal --input /tmp/mst-demo.txt`.
+## Running the algorithms
 
-## Graph input format
-
-Graph files are plain text. The first non-comment line contains the vertex and
-edge counts (`n m`); each following edge line contains two vertex labels and
-a non-negative integer weight (`u v w`). Vertex labels are numbered from `0`
-to `n - 1`. Blank lines and lines beginning with `#` are ignored.
-
-Graph generation supports sparse, medium, dense, complete, chain, and
-disconnected families, with distinct, tied, or equal edge weights. See
-`python3 src/generate_graphs.py --help` and
-`python3 src/run_algorithm.py --help` for all command-line options.
-
-## Prim with an adjacency matrix, case study, and results (Muhammad Muqtasid)
-
-- `src/mst/prim_matrix.py`: Prim's algorithm on an n × n cost matrix, Θ(n²) time and
-  space. Registered automatically as `prim_matrix`, so
-  `python3 src/run_algorithm.py --algorithm all --input <file>` compares it with Kruskal.
-  Correctness and complexity: `docs/prim_matrix_analysis.md`.
-- `src/case_study.py`: the NUST H-12 campus fibre-network case study (21 sites, positions
-  from OpenStreetMap). It writes a report, the chosen links and a map to
-  `case_study/output/`. Data and validation, including a 7-site hand check:
-  `docs/case_study.md`.
-
-  ```bash
-  python3 src/case_study.py
-  python3 src/case_study.py --subset 0,1,5,8,9,15,19 --tag 7site
-  ```
-- `src/plot_results.py`: turns a raw experiment CSV into summary tables and figures in
-  `results/`. The column format is documented at the top of the file.
-- Tests: `python3 -m pytest tests` (needs `pytest`; the plotting test also needs
-  `matplotlib`, and one cross-check uses `networkx` if installed).
-
-## Prim with a binary heap, output checker, and reference tests (Zayyan Ahmed)
-
-- `src/mst/prim_heap.py`: Prim's algorithm on an adjacency list with a binary min-heap
-  and lazy deletion, O(m log n) time and O(n + m) space. The heap is written in Python,
-  not taken from `heapq`, to keep the comparison pure Python. Registered automatically as
-  `prim_heap`. Correctness, complexity and the `heapq` decision:
-  `docs/prim_heap_analysis.md`.
-- `src/mst/checker.py`: checks any result without running an MST algorithm. It checks
-  that the edges come from the input, contain no cycle and span every component, that
-  the total and `connected` flag are right, and that the result is minimum (cycle
-  property). `run_algorithm` runs it after every algorithm and prints `Checker : OK`.
-- `tests/test_reference.py`: runs every registered algorithm against brute force over all
-  spanning trees (up to 8 vertices), against NetworkX, and through the checker.
-
-## Experiments
-
-`src/run_experiments.py` runs every registered algorithm on seeded generated graphs and
-writes one CSV row per (family, weights, n, seed, algorithm) to `data/raw/results.csv`,
-with the machine and interpreter details in `data/raw/results_environment.json`. The plan
-follows proposal §6 and §9: sparse, medium and dense graphs with distinct and tied costs
-for n = 100 to 4000, sparse graphs up to n = 20,000 without matrix Prim, and the adverse
-cases (complete, disconnected, chain, and equal costs). It uses 5 seeds, 7 timed runs per
-graph and a 60 s limit. The limit is checked after each run, and once a run goes over it,
-the larger sizes of that series are skipped.
+The command-line form the brief asks for:
 
 ```bash
-python3 src/run_experiments.py --plan quick --out data/quick/results.csv   # smoke test, ~30 s
-python3 src/run_experiments.py                                            # full plan, several hours
-python3 src/run_experiments.py --resume                                   # continue after an interruption
+./run_algorithm --algorithm kruskal --input tests/inputs/clrs_21_1.txt
+./run_algorithm --algorithm all --input tests/inputs/clrs_21_1.txt
+```
+
+On Windows, use `python src/run_algorithm.py ...` with the same arguments. The output
+reports:
+- the algorithm, n and m, and whether the graph is connected;
+- the total weight;
+- the median time over 7 runs, and peak memory from a separate `tracemalloc` run;
+- operation counts;
+- the checker's verdict.
+
+`--algorithm all` also confirms that every algorithm gets the same total. Other options:
+`--show-edges`, `--output <file>`, `--repeats`, `--time-limit` and `--no-memory`.
+
+To generate your own inputs:
+
+```bash
+python3 src/generate_graphs.py --family dense --weights tied --n 500 --seed 1 --out /tmp/dense.txt
+```
+
+**Input format.** Plain text. The first line is `n m`, followed by m lines of `u v w`.
+Blank lines and lines starting with `#` are ignored. `tests/inputs/clrs_21_1.txt` is the
+example graph from CLRS Figure 21.1, with MST weight 37.
+
+## Correctness evidence
+
+```bash
+python3 -m pytest tests
+```
+
+- **Hand-checkable cases** for every algorithm: CLRS Figure 21.1, a triangle, a square,
+  a single vertex, zero costs, self-loops and parallel edges.
+- **Boundary and adverse cases:** disconnected graphs, graphs with no edges, all costs
+  equal, a long chain, complete graphs, and input lists that must stay unmodified.
+- **Reference checks** (`tests/test_reference.py`): every registered algorithm against
+  brute force over all spanning trees (up to 8 vertices), against NetworkX, and through
+  the checker.
+- **Output checker** (`src/mst/checker.py`): checks that the edges come from the input,
+  contain no cycle and span every component, and that the total and `connected` flag are
+  right. It also proves the tree is minimum with the cycle property, without running an
+  MST algorithm. `run_algorithm` and `run_experiments` run it on every result, outside the
+  timed runs.
+
+## Experiments (reproducing the results)
+
+```bash
+python3 src/run_experiments.py                                   # full plan, several hours
 python3 src/plot_results.py --input data/raw/results.csv --out-dir results
 ```
 
-`data/raw/` and `results/` are committed, because the submission must include the raw
-results and figures. `data/quick/` is ignored.
+**Plan** (proposal §6 and §9), defined in `src/run_experiments.py`:
+
+| Series | Families | Costs | n | Algorithms |
+|---|---|---|---|---|
+| main | sparse (m ≈ 4n), medium (m ≈ n√n), near-complete (m ≈ 0.9 · n(n−1)/2) | distinct, heavily tied (1–5) | 100, 250, 500, 1000, 2000, 4000 | all |
+| large sparse | sparse | distinct, tied | 8000 … 20,000 | Kruskal and heap Prim; matrix Prim's matrix would need about 3.2 GB at n = 20,000 |
+| adverse | complete; disconnected; chain; sparse and dense with all costs equal | as listed | 100 … 4000 | all |
+
+**Controls:**
+- Every algorithm gets the same graph object. Graphs come from seeds 0–4: the same
+  (family, weights, n, seed) always gives the same graph, on any machine.
+- Each graph gets one untimed warm-up run, then 7 timed runs with `time.perf_counter_ns`,
+  and the median is reported.
+- The garbage collector is disabled during each timed run.
+- Peak memory is measured in a separate run under `tracemalloc`.
+- Generating and loading graphs is never timed. Building each algorithm's own
+  representation is timed, because it is part of its bound.
+
+**Stopping limit:** 60 s, checked **after** each run. A pure-Python call can't be
+interrupted safely, so a run that goes over is allowed to finish and is flagged
+`timed_out`. Its time is kept as a lower bound. The remaining repeats are skipped, and so
+are all larger n of that series.
+
+**Outputs:**
+- `data/raw/results.csv`: one row per (family, weights, n, seed, algorithm), with times,
+  memory, totals and operation counts.
+- `data/raw/results_environment.json`: machine, OS, CPU, RAM, Python version, timer
+  details and the exact plan.
+- `results/`: summary tables (`summary.md`, `fastest.md`) and figures, one per
+  observation, all with labelled axes and units.
+
+An interrupted run continues with `--resume`. The smoke test
+`python3 src/run_experiments.py --plan quick --out data/quick/results.csv` runs the whole
+pipeline in about 30 s. `data/quick/` is gitignored.
+
+## Case study: fibre network for the NUST H-12 campus
+
+21 campus sites are placed at real OpenStreetMap positions, with 58 candidate cable links
+along nearby paths. All three algorithms find the same minimum: **5,688 m of cable**,
+against 13,330 m to wire every site straight to the SEECS server room. A 7-site version
+solved by hand (1,343 m) matches the program.
+
+```bash
+python3 src/case_study.py
+python3 src/case_study.py --subset 0,1,5,8,9,15,19 --tag 7site
+```
+
+Data is in `case_study/h12/`. The report, chosen links and map are in
+`case_study/output/`. Modelling, assumptions, validation and interpretation are in
+`docs/case_study.md`. Link lengths are 1.3 × straight-line distance. To use measured
+lengths, edit `length_m` in `case_study/h12/links.csv` and rerun.
+
+## Repository layout
+
+```
+run_algorithm            wrapper: ./run_algorithm --algorithm <name> --input <file>
+src/mst/                 graph model, generators, the three algorithms, disjoint sets,
+                         checker, timing harness, algorithm registry
+src/run_algorithm.py     run one or all algorithms on a graph file
+src/run_experiments.py   the controlled experiment suite -> data/raw/
+src/plot_results.py      raw results -> results/ (tables and figures)
+src/generate_graphs.py   write seeded graphs to files
+src/case_study.py        H-12 case study -> case_study/output/
+tests/                   pytest suite and sample inputs (tests/inputs/)
+docs/                    per-algorithm analysis and the case-study write-up
+case_study/              case-study input data and validated output
+data/raw/                raw experiment results and environment details (written by run_experiments)
+results/                 generated tables and figures (written by plot_results)
+report/                  final PDF report (added for submission)
+```
+
+## References
+
+T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein, *Introduction to Algorithms*,
+4th ed., MIT Press, 2022: Chapter 19 (disjoint sets) and Chapter 21 (minimum spanning
+trees). Map data © OpenStreetMap contributors (ODbL).

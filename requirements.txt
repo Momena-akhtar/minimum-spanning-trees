@@ -1,0 +1,5 @@
+# The three MST algorithms, the generators, run_algorithm and run_experiments use only
+# the Python standard library. These packages are for tests, figures and cross-checks.
+pytest>=8
+matplotlib>=3.8     # plot_results.py and the case-study map
+networkx>=3.2       # reference cross-check in the tests only

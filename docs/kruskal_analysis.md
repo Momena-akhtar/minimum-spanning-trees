@@ -118,8 +118,8 @@ matrix Prim (Θ(n²)):
 | dense, n = 1000 | 449,550 | 139 ms | 2,842 ms | 555 ms |
 | dense, n = 2000 | 1,799,100 | 707 ms | 14,431 ms | 2,605 ms |
 
-(The `sorted()` column is from `docs/TEAM_NOTES.md`; the other two were measured on one
-machine for this document. Run `src/run_experiments.py` for the full, seeded results.)
+(The `sorted()` column was measured with the earlier version of `kruskal.py` on another
+team member's machine; the other two were measured on one machine for this document. Run `src/run_experiments.py` for the full, seeded results.)
 
 With the C sort, Kruskal won on every graph, which contradicts the asymptotic comparison
 for a reason that has nothing to do with the algorithms. With the Python sort, Kruskal

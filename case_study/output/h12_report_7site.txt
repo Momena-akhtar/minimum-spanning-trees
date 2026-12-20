@@ -1,9 +1,10 @@
 NUST H-12 campus fibre network (7site)
-Sites (n): 7    candidate links (m): 16    graph file: case_study\h12\h12_fibre_7site.txt
+Sites (n): 7    candidate links (m): 16    graph file: case_study/h12/h12_fibre_7site.txt
 
 Algorithm results (same input for every algorithm)
-  kruskal      total =  1343 m   median time =  13.800 us   peak memory =  1.4 KiB   valid = yes
-  prim_matrix  total =  1343 m   median time =  27.900 us   peak memory =  3.2 KiB   valid = yes
+  kruskal      total =  1343 m   median time =  69.602 us   peak memory =  1.5 KiB   valid = yes
+  prim_heap    total =  1343 m   median time =  54.053 us   peak memory =  4.5 KiB   valid = yes
+  prim_matrix  total =  1343 m   median time =  47.270 us   peak memory =  3.5 KiB   valid = yes
   Cross-check: all algorithms agree
 
 Links to lay (from Kruskal; other algorithms may pick a different tree of equal length when costs tie)
@@ -31,4 +32,4 @@ Interpretation
   A tree has no redundancy: any single cut disconnects part of the campus. The MST is the
   cheapest backbone; a real design would add a few redundant links on top of it.
 
-Environment: Python 3.12.14 on Windows-11-10.0.26300-SP0, repeats = 7
+Environment: Python 3.14.4 on Linux-7.0.0-48-generic-x86_64-with-glibc2.43, repeats = 7

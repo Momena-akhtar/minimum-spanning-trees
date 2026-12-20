@@ -148,7 +148,7 @@ at n, but the adjacency list already needs Θ(m), so the bound is the same.
 ## 6. Why the heap is written in Python rather than taken from `heapq`
 
 The proposal (§7) says "pure Python for all three algorithms, for a fair comparison".
-`heapq` is implemented in C, just as `sorted()` is (see docs/TEAM_NOTES.md item 1). Using
+`heapq` is implemented in C, just as `sorted()` is (see `docs/kruskal_analysis.md`, §3). Using
 it would give heap Prim the same hidden constant-factor advantage that `sorted()` gives
 Kruskal. The heap is about 40 lines, so writing it costs little. Measured on one machine
 (Python 3.11, one seed, median of 3 runs):
@@ -162,6 +162,6 @@ Kruskal. The heap is about 40 lines, so writing it costs little. Measured on one
 
 `heapq` is about twice as fast on sparse graphs, where the heap does most of the work. On
 dense graphs the two are equal, because there the adjacency scan dominates. The Kruskal
-column still uses `sorted()`. Once Kruskal sorts in Python too, all three algorithms run
-only Python code inside the timed call, apart from list and tuple built-ins that every
-algorithm uses equally.
+column was measured with the early `sorted()` version. The final Kruskal sorts in Python
+(`docs/kruskal_analysis.md`, §3), so all three algorithms run only Python code inside the
+timed call, apart from list and tuple built-ins that every algorithm uses equally.

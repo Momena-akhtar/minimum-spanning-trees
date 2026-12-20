@@ -7,11 +7,14 @@ Every algorithm must have the signature
 must not modify ``edges``, and must set ``MSTResult.connected`` to False (and
 return a spanning forest) when the graph is disconnected.
 
-Adding an algorithm (teammates)
--------------------------------
-Create ``src/mst/prim_heap.py`` defining ``prim_heap(n, edges)`` or
-``src/mst/prim_matrix.py`` defining ``prim_matrix(n, edges)``; they are picked
-up automatically below, no other file needs to change.
+Registered algorithms
+---------------------
+kruskal       src/mst/kruskal.py       Momena Akhtar
+prim_heap     src/mst/prim_heap.py     Zayyan Ahmed
+prim_matrix   src/mst/prim_matrix.py   Muhammad Muqtasid
+
+The two Prim modules are looked up by file name below, so a new algorithm only
+needs a module and an entry in ``_OPTIONAL``.
 """
 
 from __future__ import annotations

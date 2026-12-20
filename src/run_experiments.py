@@ -30,11 +30,15 @@ its time is kept as a lower bound and the row is flagged timed_out=1. The
 remaining repeats of that graph are skipped, and so are all larger n of the
 same (family, weights, algorithm) series, for every seed.
 
-Checks done while running
--------------------------
-For every graph, all algorithms must report the same total weight and the same
-``connected`` flag. A disagreement is printed and counted, and the program
-exits with status 1 at the end, so a wrong result cannot go unnoticed.
+Checks done while running (outside the timed runs)
+---------------------------------------------------
+Every result is checked by src/mst/checker.py: the edges come from the input,
+contain no cycle and span every component, and the total and ``connected``
+flag are right. For n <= CHECK_OPTIMALITY_MAX_N the checker also proves the
+tree is minimum with the cycle property (O(n^2 + m), too slow beyond that).
+In addition, all algorithms must report the same total weight and ``connected``
+flag on each graph. Any failure is printed and counted, and the program exits
+with status 1 at the end, so a wrong result cannot go unnoticed.
 
 Output
 ------
@@ -63,6 +67,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from mst.checker import check_result
 from mst.generators import make_graph
 from mst.registry import ALGORITHMS
 from mst.timing import (DEFAULT_REPEATS, DEFAULT_TIME_LIMIT_S, environment_info, format_ns,
@@ -75,6 +80,7 @@ BASE_COLUMNS = ["family", "weights", "n", "m", "seed", "algorithm", "runs", "med
 MAIN_SIZES = (100, 250, 500, 1000, 2000, 4000)
 LARGE_SIZES = (8000, 12000, 16000, 20000)
 COMPLETE_SIZES = (500, 1000, 2000, 4000)
+CHECK_OPTIMALITY_MAX_N = 2000   # same cut-off as run_algorithm.py
 
 
 @dataclass(frozen=True)
@@ -219,7 +225,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"environment: {env['cpu_model']}, Python {env['python_version']}, {env['os']}")
     print(f"writing {args.out} and {env_path}")
 
-    disagreements = 0
+    failures = 0
     rows = 0
     started = time.perf_counter()
     try:
@@ -244,13 +250,19 @@ def main(argv: list[str] | None = None) -> int:
                         fh_out.flush()
                         rows += 1
                         results[name] = (meas.result.total_weight, meas.result.connected)
+                        problems = check_result(graph.n, graph.edges, meas.result,
+                                                optimality=n <= CHECK_OPTIMALITY_MAX_N)
+                        if problems:
+                            failures += 1
+                            print(f"ERROR: checker rejected {name} on {graph.name}: {problems[:3]}",
+                                  file=sys.stderr, flush=True)
                         flag = "  TIMED OUT: larger n skipped" if meas.timed_out else ""
                         print(f"{series.family:>12} {series.weights:>8} n={n:<6} seed={seed} "
                               f"{name:<12} {format_ns(meas.median_ns):>12}{flag}", flush=True)
                         if meas.timed_out:
                             stopped.add((series.family, series.weights, name))
                     if len(set(results.values())) > 1:
-                        disagreements += 1
+                        failures += 1
                         print(f"ERROR: algorithms disagree on {graph.name}: {results}",
                               file=sys.stderr, flush=True)
     except KeyboardInterrupt:
@@ -261,8 +273,8 @@ def main(argv: list[str] | None = None) -> int:
 
     elapsed = time.perf_counter() - started
     print(f"done: {rows} rows in {elapsed / 60:.1f} min")
-    if disagreements:
-        print(f"ERROR: {disagreements} graph(s) where the algorithms disagreed", file=sys.stderr)
+    if failures:
+        print(f"ERROR: {failures} failed check(s); see the messages above", file=sys.stderr)
         return 1
     print(f"next: python3 src/plot_results.py --input {args.out} --out-dir results")
     return 0
