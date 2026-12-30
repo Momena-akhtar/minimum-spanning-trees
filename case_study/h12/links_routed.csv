@@ -1,0 +1,59 @@
+u,v,length_m,estimate_m,u_name,v_name
+0,1,187,232,SEECS (server room),NBS
+0,5,518,385,SEECS (server room),S3H
+0,8,244,249,SEECS (server room),Central Library
+0,9,290,303,SEECS (server room),Main Office (Admin)
+0,11,385,438,SEECS (server room),IGIS
+0,13,417,491,SEECS (server room),RIMMS
+0,18,543,469,SEECS (server room),Boys Hostels
+1,4,350,406,NBS,SADA
+1,5,158,203,NBS,S3H
+1,8,297,329,NBS,Central Library
+1,9,296,306,NBS,Main Office (Admin)
+1,11,355,391,NBS,IGIS
+1,13,472,517,NBS,RIMMS
+1,17,332,369,NBS,Concordia-1 (C1)
+1,19,482,401,NBS,Girls Hostels
+2,18,546,641,SMME,Boys Hostels
+3,10,899,584,SCME,NSTP
+3,12,464,434,SCME,IESE
+3,17,486,504,SCME,Concordia-1 (C1)
+3,20,1161,717,SCME,Main Gate (Gate 1)
+4,7,99,128,SADA,ASAB
+4,11,169,156,SADA,IGIS
+4,12,295,298,SADA,IESE
+4,13,368,314,SADA,RIMMS
+4,16,509,439,SADA,Central Mosque
+4,17,169,187,SADA,Concordia-1 (C1)
+5,8,346,338,S3H,Central Library
+5,9,248,260,S3H,Main Office (Admin)
+5,10,588,494,S3H,NSTP
+5,17,375,453,S3H,Concordia-1 (C1)
+5,19,172,203,S3H,Girls Hostels
+6,13,611,569,NICE,RIMMS
+6,16,520,489,NICE,Central Mosque
+6,18,283,300,NICE,Boys Hostels
+7,11,181,204,ASAB,IGIS
+7,12,344,315,ASAB,IESE
+7,13,361,304,ASAB,RIMMS
+7,16,533,402,ASAB,Central Mosque
+7,17,355,287,ASAB,Concordia-1 (C1)
+8,9,77,100,Central Library,Main Office (Admin)
+8,15,367,388,Central Library,Sports Complex
+8,19,471,491,Central Library,Girls Hostels
+9,15,289,356,Main Office (Admin),Sports Complex
+9,19,373,395,Main Office (Admin),Girls Hostels
+10,14,342,348,NSTP,Medical Centre
+10,19,486,293,NSTP,Girls Hostels
+10,20,586,502,NSTP,Main Gate (Gate 1)
+11,12,412,454,IGIS,IESE
+11,13,147,171,IGIS,RIMMS
+11,16,387,306,IGIS,Central Mosque
+11,17,277,322,IGIS,Concordia-1 (C1)
+12,17,185,211,IESE,Concordia-1 (C1)
+13,16,105,136,RIMMS,Central Mosque
+13,17,455,491,RIMMS,Concordia-1 (C1)
+14,15,680,494,Medical Centre,Sports Complex
+14,19,579,430,Medical Centre,Girls Hostels
+14,20,857,713,Medical Centre,Main Gate (Gate 1)
+16,18,562,562,Central Mosque,Boys Hostels

@@ -31,20 +31,17 @@ joined if they are at most 400 m apart, or if one is among the other's 3 nearest
 
 **Link lengths are estimates.** `length_m` = 1.3 × the straight-line distance between
 the two real positions, rounded to a whole metre. Cable follows paths rather than a
-straight line, and 1.3 is a typical allowance for that detour. Routing along the
-OpenStreetMap footpath network was tried first and dropped: too many campus walkways are
-missing from the map. For example, SADA to ASAB came out at 555 m by mapped paths but is
-98 m in a straight line, and the Sports Complex's paths join the rest of the network only
-through a 2 km detour. The proposal planned to measure lengths on Google Maps. We
-dropped that too, because Google Maps rounds walking distances to the nearest 100 m.
-Most links here are 100–600 m long, so that rounding would make many of them tie and
-would be less precise than the estimate for the shortest links.
+straight line, and 1.3 is a typical allowance for that detour. Section 8 checks this
+estimate against routes measured along mapped campus paths. An earlier attempt at routing,
+on a smaller OpenStreetMap extract, was dropped because it gave unrealistic detours: for
+example, 555 m from SADA to ASAB, which are 98 m apart. The fuller extract used in
+section 8 gives 99 m.
 
-*Limitation.* The totals in §5 are estimates of real cable length, not surveyed
-values. The structure of the answer (which links to lay and which ones are critical)
-depends only on the order of the link lengths, and the 1.3 factor scales every length
-by the same amount, so it does not change the tree. To use surveyed lengths, edit
-`length_m` in `links.csv` and rerun `src/case_study.py`; nothing else needs to change.
+*Limitation.* The totals in §5 are estimates of real cable length, not surveyed values.
+The tree depends only on the order of the link lengths, so the size of the factor does not
+matter as long as it is the same for every link. Real detours differ from link to link, so
+real lengths can change the tree; section 8 measures by how much. To use surveyed lengths,
+edit `length_m` in `links.csv` and rerun `src/case_study.py`; nothing else needs to change.
 
 ## 3. Mapping the data to the algorithm's input
 
@@ -183,3 +180,48 @@ Bold values were lowered in that step. For example, in step 3 the Girls Hostels 
 Main Office a link of 395 m, which does not beat its current key of 260. Total =
 232 + 203 + 203 + 249 + 100 + 356 = **1,343 m**. Both algorithms choose the same 6
 links, which matches `case_study/output/h12_report_7site.txt`.
+
+## 8. Check against real campus paths
+
+`src/build_routes.py` measures the same 58 candidate links along real paths and writes
+`links_routed.csv`. The results in §5 still use the estimates in `links.csv`.
+
+**Method.** The network is every road and footpath in OpenStreetMap on 30 December 2026
+(`campus_network.json`), plus four stretches missing from the map, traced by eye from aerial
+images (`traced_paths.json`): two parts of the walkway from S3H round to the Main Office, the
+open ground between NBS and S3H, and the staircase from the main road down to the gym and
+Sports Complex. A link's length is its shortest route through this network. Path junctions
+are used only for measuring. They do not become vertices, because an MST would then have to
+reach every junction, and making them optional is the Steiner tree problem.
+
+**Result.**
+
+| | Estimated (§5) | Along real paths |
+|---|---|---|
+| MST | 5,688 m | 5,560 m |
+| Star design from SEECS | 13,330 m | 12,823 m |
+| Saving | 57.3% | 56.6% |
+
+- The MST totals differ by 2.3%, and 19 of the 20 links are the same. The one change is that
+  NICE–Central Mosque (520 m) replaces SEECS–Boys Hostels (543 m).
+- The median detour over the 58 links is 1.25 times the straight line, close to the assumed
+  1.3. Single links vary much more, from 1.0 (Central Library–Main Office) to 2.2
+  (NSTP–Girls Hostels, which has woodland in between).
+
+**Sensitivity.** Each site is one point in the middle of its building, so the method needs a
+rule for where cable may enter. A site can join any path point up to 30 m further away than
+the nearest one. This choice matters:
+
+| Allowance | MST | Links shared with §5 |
+|---|---|---|
+| 5 m | 7,367 m | 15 of 20 |
+| 15 m | 6,383 m | 17 of 20 |
+| 30 m (used) | 5,560 m | 19 of 20 |
+| 50 m | 5,262 m | 20 of 20 |
+
+A small allowance forces every cable through one side of a building, which overstates the
+lengths. The real entry points would settle this.
+
+**Limits.** These are map measurements, not a survey. The traced stretches are approximate,
+and lengths can shift by about 10 m with small changes in how paths are sampled. Two links
+that follow the same path are each counted in full, although they could share a trench.
