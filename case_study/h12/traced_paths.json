@@ -1,0 +1,13 @@
+{
+  "source": "Walkways missing from OpenStreetMap, traced by eye from Esri World Imagery on 2026-12-30. Same x/y metres as sites.csv. Not surveyed.",
+  "paths": [
+    {"name": "S3H rear road to the brick walkway around the round building", "use": true, "confidence": "clearly visible",
+     "points": [[1308,1095],[1312,1080],[1318,1070],[1330,1058],[1345,1058],[1355,1040],[1357,1022],[1353,1005],[1351,998]]},
+    {"name": "Round building to the loop road, north of the Main Office", "use": true, "confidence": "clearly visible",
+     "points": [[1351,998],[1340,988],[1320,987],[1302,988],[1290,985]]},
+    {"name": "NBS to the S3H car park, across the open ground", "use": true, "confidence": "likely: open ground, partly under trees",
+     "points": [[1172,1148],[1186,1133],[1195,1121],[1205,1120],[1225,1122],[1240,1126],[1254,1126],[1258,1138]]},
+    {"name": "Main road crossing to the gym and running track, by the staircase", "use": true, "confidence": "staircase confirmed by a team member; its exact line is approximate",
+     "points": [[1384,901],[1393,893],[1403,886],[1415,886],[1428,880],[1432,873],[1445,856],[1458,838],[1470,820],[1477,813]]}
+  ]
+}

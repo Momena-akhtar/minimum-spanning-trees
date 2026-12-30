@@ -159,6 +159,17 @@ Data is in `case_study/h12/`. The report, chosen links and map are in
 assumption and limitation explained in `docs/case_study.md` §2. To use surveyed lengths,
 edit `length_m` in `case_study/h12/links.csv` and rerun.
 
+## Interactive demo
+
+Open `demo/index.html` in a browser. It works offline and needs nothing installed. Click a
+site to watch Prim grow the network from it, or switch to Kruskal. The page contains no MST
+code: it replays steps recorded from `src/mst/`. After changing the case-study data, rebuild
+them with `python3 src/build_demo.py`.
+
+**Real paths** replaces the estimated lengths with routes along OpenStreetMap roads and
+footpaths, plus walkways traced from aerial images (`case_study/h12/traced_paths.json`).
+Rebuild those with `python3 src/build_routes.py`. The report's results use the estimates.
+
 ## Repository layout
 
 ```
@@ -170,8 +181,11 @@ src/run_experiments.py   the controlled experiment suite -> data/raw/
 src/plot_results.py      raw results -> results/ (tables and figures)
 src/generate_graphs.py   write seeded graphs to files
 src/case_study.py        H-12 case study -> case_study/output/
+src/build_routes.py      link lengths along real campus paths -> case_study/h12/links_routed.csv
+src/build_demo.py        recorded algorithm steps -> demo/data.js
 tests/                   pytest suite and sample inputs (tests/inputs/)
 docs/                    per-algorithm analysis and the case-study write-up
+demo/                    interactive map demo (open index.html)
 case_study/              case-study input data and validated output
 data/raw/                raw experiment results and environment details (written by run_experiments)
 results/                 generated tables and figures (written by plot_results)

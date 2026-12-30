@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c3a78">
+<title>Wiring the H-12 campus: minimum spanning tree</title>
+<style>
+@font-face { font-family: Overpass; src: url(overpass.woff2) format("woff2"); font-weight: 400 800; }
+:root {
+  color-scheme: dark;
+  --ground: #0c3a78; --deep: #082b5c; --road: #2f63a8; --link: #7fa9dc;
+  --ink: #f4f8ff; --soft: #c3d8f5; --fibre: #ffa62b; --spark: #fff3d6;
+  --out: cubic-bezier(.16, 1, .3, 1);
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  height: 100dvh; display: grid; grid-template-columns: minmax(300px, 25vw) 1fr; overflow: hidden;
+  background: var(--ground); color: var(--ink); font: 500 clamp(16px, 1.15vw, 22px)/1.45 Overpass, sans-serif;
+}
+aside {
+  z-index: 1; display: flex; flex-direction: column; gap: 1.15em; padding: 1.7em 1.9em 1.2em;
+  background: var(--deep); overflow-y: auto;
+}
+h1 { font-size: 2.1em; line-height: 1.08; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+.modes { position: relative; display: grid; grid-template-columns: 1fr 1fr; border: 0; padding: 0; background: var(--ground); border-radius: 10px; }
+.modes::before {
+  content: ""; position: absolute; inset: 4px 50% 4px 4px; border-radius: 7px; background: var(--ink);
+  transition: transform .3s var(--out);
+}
+.modes:has(label:last-child :checked)::before { transform: translateX(calc(100% + 4px)); }
+.modes label { position: relative; padding: .62em 0 .5em; text-align: center; font-weight: 700; cursor: pointer; transition: color .16s; }
+.modes label:has(:checked) { color: var(--deep); }
+.modes label:has(:focus-visible) { outline: 3px solid var(--fibre); outline-offset: 2px; border-radius: 10px; }
+.modes input { position: absolute; opacity: 0; }
+#how { color: var(--soft); min-height: 4.4em; text-wrap: pretty; }
+.start { display: grid; gap: .35em; font-weight: 700; transition: opacity .24s; }
+.start:has(:disabled) { opacity: .45; }
+select {
+  font: inherit; color: var(--ink); background: var(--ground); border: 1px solid var(--link);
+  border-radius: 8px; padding: .5em .6em .4em; width: 100%;
+}
+.now { margin-top: auto; }
+#total { white-space: nowrap; font-size: 3.4em; line-height: 1; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+#total small { font-size: .42em; font-weight: 600; letter-spacing: 0; }
+#step { min-height: 4.4em; margin-top: .5em; text-wrap: pretty; }
+input[type=range] { width: 100%; accent-color: var(--fibre); cursor: pointer; height: 24px; }
+.keys { display: grid; grid-template-columns: 1fr auto auto; gap: .5em; margin-top: .7em; }
+button {
+  font: inherit; font-weight: 700; min-height: 48px; padding: .35em 1em .2em; border-radius: 8px; cursor: pointer;
+  color: var(--ink); background: var(--ground); border: 1px solid var(--link); touch-action: manipulation;
+  transition: transform .16s var(--out), background-color .16s;
+}
+button:hover:not(:disabled) { background: var(--road); }
+button:active:not(:disabled) { transform: scale(.96); }
+button:disabled { opacity: .45; cursor: default; }
+#play { background: var(--fibre); border-color: var(--fibre); color: #2a1700; }
+#play:hover { background: #ffb95a; }
+:is(button, select, input):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+footer { font-size: .72em; color: var(--soft); }
+
+main { position: relative; min-width: 0; min-height: 0; }
+/* The roads sit in their own layer, so animating the cables does not repaint them. */
+svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
+/* Stroke widths are in map metres. vector-effect: non-scaling-stroke looks the same but cuts playback to 25 fps. */
+.roads { fill: none; stroke: var(--road); stroke-width: 2.3; stroke-linejoin: round; }
+.boundary { fill: none; stroke: var(--link); stroke-width: 2.7; stroke-dasharray: 18 11; opacity: .6; }
+.link, .glow, .cable, .flow { fill: none; stroke-linejoin: round; }
+.link { stroke: var(--link); stroke-width: 2.5; opacity: .3; }
+.link.open { stroke: var(--ink); opacity: .85; }
+.link.rejected { stroke: var(--ink); stroke-width: 4.5; stroke-dasharray: 5 13; opacity: .95; }
+.link { transition: opacity .3s; }
+.glow { stroke: var(--fibre); stroke-width: 28.8; opacity: .22; stroke-linecap: round; }
+.cable { stroke: var(--fibre); stroke-width: 10.8; stroke-linecap: round; }
+.flow { stroke: var(--spark); stroke-width: 5.4; stroke-linecap: round; stroke-dasharray: 2 82; opacity: 0; transition: opacity .6s; }
+.done .flow { opacity: 1; animation: flow 1.5s linear infinite; }
+@keyframes flow { from { stroke-dashoffset: 84; } to { stroke-dashoffset: 0; } }
+.spark { fill: var(--spark); }
+.ripple { fill: none; stroke: var(--spark); stroke-width: 5.4; }
+.dot { fill: var(--ground); stroke: var(--soft); stroke-width: 4.5; transition: fill .24s, stroke .24s; }
+.on .dot { fill: var(--fibre); stroke: var(--spark); }
+.root .dot { fill: var(--ink); stroke: var(--fibre); stroke-width: 9; }
+.pick .site { cursor: pointer; }
+.pick .site:hover .dot { stroke: var(--fibre); stroke-width: 10.8; }
+.hit { fill: transparent; }
+text { font-family: Overpass, sans-serif; paint-order: stroke; stroke: var(--ground); stroke-linejoin: round; }
+.name { font-size: 31px; font-weight: 700; fill: var(--ink); stroke-width: 6; }
+.cost { font-size: 24px; font-weight: 700; fill: var(--fibre); stroke-width: 6; text-anchor: middle; pointer-events: none; font-variant-numeric: tabular-nums; }
+
+@media (max-height: 800px) { body { font-size: 15px; } }
+@media (max-width: 800px) {
+  body { height: auto; grid-template-columns: 1fr; overflow: auto; }
+  main { height: 100vw; order: -1; overflow: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { transition: none !important; }
+  .done .flow { animation: none; opacity: 0; }
+}
+</style>
+</head>
+<body>
+<aside>
+  <h1>Wiring the H&#8209;12 campus</h1>
+  <fieldset class="modes" aria-label="Algorithm">
+    <label><input type="radio" name="mode" value="prim" checked>Prim</label>
+    <label><input type="radio" name="mode" value="kruskal">Kruskal</label>
+  </fieldset>
+  <p id="how"></p>
+  <fieldset class="modes" aria-label="Link lengths">
+    <label><input type="radio" name="lengths" value="straight" checked>Estimated</label>
+    <label><input type="radio" name="lengths" value="routed">Real paths</label>
+  </fieldset>
+  <label class="start">Start from <select id="start" name="start"></select></label>
+  <div class="now">
+    <p id="total"></p>
+    <p id="step" aria-live="polite"></p>
+    <input type="range" id="scrub" min="0" step="0.01" value="0" aria-label="Progress">
+    <div class="keys">
+      <button id="play">Play</button>
+      <button id="back" aria-label="Step back">Back</button>
+      <button id="next" aria-label="Step forward">Step</button>
+    </div>
+  </div>
+  <footer><span id="note"></span> Map © OpenStreetMap contributors.</footer>
+</aside>
+<main><svg id="ground" viewBox="400 -1770 1630 1610" aria-hidden="true"></svg><svg id="map" viewBox="400 -1770 1630 1610" role="img" aria-label="Map of the campus sites and the cable links between them"></svg></main>
+
+<script src="data.js"></script>
+<script>
+const STEP_MS = 1100;
+const { sites } = DATA, n = sites.length, LAST = n - 1;
+const $ = id => document.getElementById(id);
+const svg = $("map"), still = matchMedia("(prefers-reduced-motion: reduce)");
+const metres = v => v.toLocaleString("en") + "\u00a0m";
+const clamp = v => Math.min(1, Math.max(0, v));
+const ease = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+const key = (u, v) => Math.min(u, v) + "-" + Math.max(u, v);
+// y grows north on the campus grid but down on screen.
+const P = i => [sites[i].x, -sites[i].y];
+
+// Label placement: [dx, dy, anchor]. Anything not listed is labelled up and to the right.
+const LABEL = {
+  "SEECS": [-24, 6, "end"], "NBS": [-6, 48, "middle"], "S3H": [4, 48, "middle"], "Central Library": [-10, 52, "middle"],
+  "Main Office": [22, 2, "start"], "RIMMS": [-20, -16, "end"], "Central Mosque": [-4, 50, "middle"], "IGIS": [24, 20, "start"],
+  "SADA": [18, 36, "start"], "ASAB": [-22, -8, "end"], "Concordia-1": [24, 6, "start"], "Girls Hostels": [18, 40, "start"],
+  "Main Gate": [-22, -16, "end"], "IESE": [-22, -8, "end"], "SMME": [24, 10, "start"], "Medical Centre": [0, 52, "middle"],
+};
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.append(e);
+  return e;
+}
+const pathOf = pts => "M" + pts.map(([x, y]) => x + " " + -y).join("L");
+// The line a link follows from u to v: straight, or along the campus paths.
+function route(u, v) {
+  if (lengths === "straight") return [P(u), P(v)];
+  const line = DATA.routes[key(u, v)].map(([x, y]) => [x, -y]);
+  return u < v ? line : line.reverse();
+}
+const gap = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+const size = line => line.reduce((sum, p, i) => i ? sum + gap(line[i - 1], p) : 0, 0);
+// The first `d` metres of a line.
+function part(line, d) {
+  const out = [line[0]];
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i], step = gap(a, b);
+    if (step >= d) { const t = step ? d / step : 0; out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); break; }
+    out.push(b); d -= step;
+  }
+  return out;
+}
+const draw = line => "M" + line.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L");
+
+// ---------------------------------------------------------------- static map
+el("path", { class: "roads", d: DATA.roads.map(pathOf).join("") }, $("ground"));
+el("path", { class: "boundary", d: pathOf(DATA.boundary) + "Z" }, $("ground"));
+const links = new Map(DATA.straight.edges.map(([u, v]) => [key(u, v), el("path", { class: "link" }, svg)]));
+const cableLayer = el("g", {}, svg), siteLayer = el("g", {}, svg), costLayer = el("g", {}, svg);
+const nodes = sites.map((s, i) => {
+  const [x, y] = P(i), [dx, dy, anchor] = LABEL[s.name] || [20, -18, "start"];
+  const g = el("g", { class: "site" }, siteLayer);
+  const ripple = el("circle", { class: "ripple", cx: x, cy: y, r: 0 }, g);
+  el("circle", { class: "dot", cx: x, cy: y, r: 13 }, g);
+  el("text", { class: "name", x: x + dx, y: y + dy, "text-anchor": anchor }, g).textContent = s.name;
+  el("circle", { class: "hit", cx: x, cy: y, r: 38 }, g);
+  g.addEventListener("click", () => { if (mode === "prim") { start = i; $("start").value = i; load(); play(LAST); } });
+  $("start").add(new Option(s.name, i));
+  return { g, ripple };
+});
+
+// ---------------------------------------------------------------- one recorded run
+let mode = "prim", lengths = "straight", edges = [], start = 0, steps = [], cables = [];
+let pos = 0, target = 0, last = 0, frame = 0, shown = "";   // pos 3.4 = 3 links laid, the 4th 40% laid
+
+function load() {
+  stop();
+  const run = DATA[lengths];
+  edges = run.edges;
+  edges.forEach(([u, v]) => links.get(key(u, v)).setAttribute("d", draw(route(u, v))));
+  steps = mode === "prim"
+    ? run.prim[start].map(([u, v, w]) => ({ u, v, w, rejected: [] }))
+    : run.kruskal.map(({ edge: [u, v, w], rejected }) => ({ u, v, w, rejected }));
+  cableLayer.replaceChildren(); costLayer.replaceChildren();
+  cables = steps.map(({ u, v, w }) => {
+    const g = el("g", {}, cableLayer), line = route(u, v), whole = size(line), mid = part(line, whole / 2).at(-1);
+    // Kruskal lays a link from both ends at once, because it belongs to neither side.
+    const halves = (mode === "prim" ? [[line, whole]] : [[line, whole / 2], [line.slice().reverse(), whole / 2]])
+      .map(([along, reach]) => ({
+        along, reach, lines: ["glow", "cable"].map(c => el("path", { class: c }, g)), spark: el("circle", { class: "spark", r: 9 }, g),
+      }));
+    if (mode === "prim") el("path", { class: "flow", d: draw(line) }, g);
+    const cost = el("text", { class: "cost", x: mid[0], y: mid[1] + 8 }, costLayer);
+    cost.textContent = w;
+    return { g, halves, cost };
+  });
+  svg.classList.toggle("pick", mode === "prim");
+  $("start").disabled = mode !== "prim";
+  $("how").textContent = mode === "prim"
+    ? "Start at one site. Keep adding the cheapest link that reaches a new site."
+    : "No starting point. Take the cheapest link anywhere, and skip any that would close a loop.";
+  $("note").textContent = lengths === "straight"
+    ? "Lines show which sites to connect, not the cable’s exact path. Lengths are 1.3 × straight-line distance."
+    : "Links follow mapped roads and paths, plus a few walkways traced from aerial images. Not surveyed on site.";
+  pos = target = 0; shown = "";
+  render();
+}
+
+// Everything on screen is a function of pos, so pausing, stepping and scrubbing need no extra state.
+function render() {
+  const k = Math.min(Math.floor(pos), LAST), t = pos - k, done = pos >= LAST;
+  const joined = new Set(mode === "prim" ? [start] : []);
+  let total = 0;
+  steps.forEach(({ u, v, w }, i) => {
+    const p = ease(clamp((pos - i - .2) / .6)), { g, halves, cost } = cables[i];   // look, lay, land
+    if (cables[i].p !== p) g.style.display = p > 0 ? "" : "none";
+    if (cables[i].p !== p) for (const { along, reach, lines, spark } of halves) {
+      const laid = part(along, reach * p), tip = laid.at(-1), d = draw(laid);
+      lines.forEach(line => line.setAttribute("d", d));
+      spark.setAttribute("cx", tip[0]); spark.setAttribute("cy", tip[1]);
+      spark.style.display = p < 1 ? "" : "none";
+    }
+    cables[i].p = p;
+    cost.style.opacity = clamp((pos - i - .8) / .2);
+    total += w * p;
+    const land = clamp((pos - i - .75) / .6), ends = mode === "prim" ? [v] : [u, v];
+    if (p >= 1) { joined.add(u); joined.add(v); }
+    if (land > 0 && land < 1 || i === k) ends.forEach(e => {
+      nodes[e].ripple.setAttribute("r", 13 + 50 * land);
+      nodes[e].ripple.style.opacity = land > 0 ? 1 - land : 0;
+    });
+  });
+  if (pos === 0 || done) nodes.forEach(({ ripple }) => ripple.style.opacity = 0);
+  nodes.forEach(({ g }, i) => {
+    g.classList.toggle("on", joined.has(i));
+    g.classList.toggle("root", mode === "prim" && i === start);
+  });
+
+  const rejected = new Set(!done && t > 0 && t < .55 ? steps[k].rejected.map(([u, v]) => key(u, v)) : []);
+  edges.forEach(([u, v]) => {
+    const line = links.get(key(u, v));
+    line.classList.toggle("open", mode === "prim" && !done && joined.has(u) !== joined.has(v));
+    line.classList.toggle("rejected", rejected.has(key(u, v)));
+  });
+  svg.classList.toggle("done", done);
+  $("total").innerHTML = Math.round(total).toLocaleString("en") + "<small> m of cable</small>";
+  $("scrub").value = pos;
+  $("back").disabled = pos === 0;
+  $("next").disabled = done;
+
+  const say = caption(k, done);
+  if (say !== shown) $("step").textContent = shown = say;
+  $("play").textContent = frame && target === LAST ? "Pause" : done ? "Replay" : "Play";
+}
+
+function caption(k, done) {
+  if (done) return mode === "prim"
+    ? `All ${n} sites connected. The total is the same from every starting site.`
+    : `All ${n} sites connected. Prim reaches the same total.`;
+  if (pos === 0) return mode === "prim" ? "Click any site on the map to grow the network from there." : `${n} separate sites, ${edges.length} possible links.`;
+  const { u, v, w, rejected } = steps[k], link = `Link ${k + 1} of ${LAST}: ${sites[u].name} to ${sites[v].name}, ${metres(w)}.`;
+  return rejected.length ? `${link} Skipped ${rejected.length} cheaper ${rejected.length > 1 ? "links that close loops" : "link that closes a loop"}.` : link;
+}
+
+// ---------------------------------------------------------------- playback
+function tick(now) {
+  pos = Math.min(target, pos + Math.min(now - last, 100) / STEP_MS);
+  last = now;
+  frame = pos < target ? requestAnimationFrame(tick) : 0;
+  render();
+}
+function stop() { cancelAnimationFrame(frame); frame = 0; }
+function play(to) {
+  stop();
+  target = to;
+  if (still.matches && to < LAST) { pos = to; return render(); }   // reduced motion: steps jump
+  last = performance.now();
+  frame = requestAnimationFrame(tick);
+  render();
+}
+function toggle() {
+  if (frame && target === LAST) { stop(); return render(); }
+  if (pos >= LAST) pos = 0;
+  play(LAST);
+}
+const next = () => { if (pos < LAST) play(Math.floor(pos) + 1); };
+const back = () => { stop(); pos = Math.max(0, Math.ceil(pos) - 1); render(); };
+
+$("play").onclick = toggle;
+$("next").onclick = next;
+$("back").onclick = back;
+$("scrub").max = LAST;
+$("scrub").oninput = e => { stop(); pos = +e.target.value; render(); };
+$("start").onchange = e => { start = +e.target.value; load(); };
+document.querySelectorAll("[name=mode]").forEach(r => r.onchange = () => { mode = r.value; load(); });
+document.querySelectorAll("[name=lengths]").forEach(r => r.onchange = () => { lengths = r.value; load(); });
+addEventListener("keydown", e => {
+  if (e.target.matches("input, select") || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === " " && !e.target.matches("button")) { e.preventDefault(); toggle(); }
+  if (e.key === "ArrowRight") next();
+  if (e.key === "ArrowLeft") back();
+});
+$("start").value = 0;
+document.querySelector("[value=prim]").checked = document.querySelector("[value=straight]").checked = true;   // browsers restore the old choice on reload
+load();
+</script>
+</body>
+</html>
