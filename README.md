@@ -176,6 +176,8 @@ them with `python3 src/build_demo.py`.
 footpaths, plus walkways traced from aerial images (`case_study/h12/traced_paths.json`).
 Rebuild those with `python3 src/build_routes.py`. The report's results use the estimates.
 
+The reasons behind the demo and the route measurements are in `docs/demo_decisions.md`.
+
 ## Repository layout
 
 ```
