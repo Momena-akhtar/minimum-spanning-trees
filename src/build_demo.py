@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Write demo/data.js: the campus map plus the recorded steps of the real algorithms.
 
-The demo page (demo/index.html) contains no MST code. It replays what matrix Prim and
-Kruskal from src/mst/ actually did on the H-12 case-study graph, once with the estimated
+The demo page (demo/index.html) contains no MST code. src/demo_server.py runs matrix Prim and
+Kruskal from src/mst/ each time the map plays. The steps saved here are what the page falls
+back on when it is opened without the server. They cover the H-12 case-study graph, once with the estimated
 lengths (links.csv) and once with lengths along real paths (links_routed.csv).
 
 Usage
@@ -14,12 +15,16 @@ from __future__ import annotations
 
 import csv
 import json
+import statistics
 
 import case_study as cs
+from mst.generators import make_graph
 from mst.graph import Edge
 from mst.kruskal import kruskal, merge_sort_by_weight
 from mst.prim_matrix import prim_matrix
+from mst.registry import ALGORITHMS
 
+SIZES = (500, 1000, 2000)       # dense graphs with 4000 vertices take Kruskal about a minute
 OUT = cs.ROOT / "demo" / "data.js"
 
 
@@ -54,15 +59,41 @@ def kruskal_steps(n: int, edges: list[Edge]) -> list[dict]:
     return steps
 
 
+def density() -> dict:
+    """Small example graphs for the "Sparse vs dense" animations, and how long to play them.
+
+    The times shown on the page come from live runs (src/demo_server.py). ``pace`` holds
+    earlier medians, used only so that an animation lasts about as long as the run it shows.
+    """
+    with (cs.ROOT / "data" / "raw" / "results.csv").open(newline="", encoding="utf-8") as fh:
+        rows = [r for r in csv.DictReader(fh) if r["weights"] == "distinct"]
+    out = {}
+    for family in ("sparse", "dense"):
+        g = make_graph(family, 40, seed=1)
+        out[family] = {
+            "n": g.n, "edges": g.edges,
+            "trees": {name: algorithm(g.n, g.edges).edges for name, algorithm in ALGORITHMS.items()},
+            "pace": {n: {name: round(statistics.median(int(r["median_ns"]) for r in rows if
+                                     (r["family"], r["n"], r["algorithm"]) == (family, str(n), name)) / 1e6)
+                         for name in ALGORITHMS} for n in SIZES}}
+    return out
+
+
+def campus(lengths: str) -> tuple[int, list[Edge]]:
+    """The campus graph as the CSV files have it now: "straight" estimates or "routed" lengths."""
+    sites, edges = cs.load(cs.DATA_DIR, None)
+    if lengths == "routed":
+        with (cs.DATA_DIR / "links_routed.csv").open(newline="", encoding="utf-8") as fh:
+            edges = [(int(r["u"]), int(r["v"]), int(r["length_m"])) for r in csv.DictReader(fh)]
+    return len(sites), edges
+
+
 def runs(n: int, edges: list[Edge]) -> dict:
     return {"edges": edges, "prim": [prim_steps(n, edges, s) for s in range(n)], "kruskal": kruskal_steps(n, edges)}
 
 
 def build() -> dict:
-    sites, edges = cs.load(cs.DATA_DIR, None)
-    n = len(sites)
-    with (cs.DATA_DIR / "links_routed.csv").open(newline="", encoding="utf-8") as fh:
-        routed = [(int(r["u"]), int(r["v"]), int(r["length_m"])) for r in csv.DictReader(fh)]
+    sites, _ = cs.load(cs.DATA_DIR, None)
     background = json.loads((cs.DATA_DIR / "campus_paths.json").read_text(encoding="utf-8"))
     # Join segments that share an end point, so the page draws far fewer pieces.
     roads: list[list] = []
@@ -76,8 +107,9 @@ def build() -> dict:
         "roads": roads,
         "boundary": background["boundary"],
         "routes": json.loads((cs.DATA_DIR / "link_routes.json").read_text(encoding="utf-8")),
-        "straight": runs(n, edges),
-        "routed": runs(n, routed),
+        "density": density(),
+        "straight": runs(*campus("straight")),
+        "routed": runs(*campus("routed")),
     }
 
 

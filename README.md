@@ -161,9 +161,15 @@ edit `length_m` in `case_study/h12/links.csv` and rerun.
 
 ## Interactive demo
 
-Open `demo/index.html` in a browser. It works offline and needs nothing installed. Click a
-site to watch Prim grow the network from it, or switch to Kruskal. The page contains no MST
-code: it replays steps recorded from `src/mst/`. After changing the case-study data, rebuild
+```bash
+python3 src/demo_server.py
+```
+
+This opens the demo in your browser. It works offline and needs only Python. Click a site to
+watch Prim grow the network from it, switch to Kruskal, or play both side by side. Each
+play runs the code in `src/mst/` on the current case-study files. **Sparse vs dense** makes new random graphs and times
+the real algorithms on them while you watch. (Without the server, `demo/index.html` still
+opens on its own: the maps replay saved steps, and that tab cannot run.) After changing the case-study data, rebuild
 them with `python3 src/build_demo.py`.
 
 **Real paths** replaces the estimated lengths with routes along OpenStreetMap roads and
@@ -182,6 +188,7 @@ src/plot_results.py      raw results -> results/ (tables and figures)
 src/generate_graphs.py   write seeded graphs to files
 src/case_study.py        H-12 case study -> case_study/output/
 src/build_routes.py      link lengths along real campus paths -> case_study/h12/links_routed.csv
+src/demo_server.py       opens the demo and runs its live experiments
 src/build_demo.py        recorded algorithm steps -> demo/data.js
 tests/                   pytest suite and sample inputs (tests/inputs/)
 docs/                    per-algorithm analysis and the case-study write-up

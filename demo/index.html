@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0c3a78">
-<title>Wiring the H-12 campus: minimum spanning tree</title>
+<meta name="theme-color" content="#082b5c">
+<link rel="icon" href="data:,">
+<title>NUST H-12 fibre network: Prim and Kruskal</title>
 <style>
 @font-face { font-family: Overpass; src: url(overpass.woff2) format("woff2"); font-weight: 400 800; }
 :root {
@@ -15,51 +16,44 @@
 }
 * { box-sizing: border-box; margin: 0; }
 body {
-  height: 100dvh; display: grid; grid-template-columns: minmax(300px, 25vw) 1fr; overflow: hidden;
-  background: var(--ground); color: var(--ink); font: 500 clamp(16px, 1.15vw, 22px)/1.45 Overpass, sans-serif;
+  height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; overflow: hidden;
+  background: var(--ground); color: var(--ink); font: 500 clamp(15px, 1.05vw, 21px)/1.3 Overpass, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
-aside {
-  z-index: 1; display: flex; flex-direction: column; gap: 1.15em; padding: 1.7em 1.9em 1.2em;
-  background: var(--deep); overflow-y: auto;
+header, .strip, .keys { z-index: 1; background: var(--deep); padding: 0 1.4em; }
+header { display: flex; align-items: center; gap: 1.6em; min-height: 3.8em; }
+h1 { font-size: 1.1em; font-weight: 800; white-space: nowrap; }
+.tabs { display: flex; gap: .4em; border: 0; padding: 0; }
+.tabs label {
+  position: relative; display: grid; place-items: center; min-width: 5.2em; min-height: 2.5em; padding: .2em 1em .05em;
+  font-weight: 700; color: var(--ink); background: var(--ground); border: 1px solid var(--road); border-radius: 6px;
+  cursor: pointer; transition: background-color .16s, color .16s;
 }
-h1 { font-size: 2.1em; line-height: 1.08; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
-.modes { position: relative; display: grid; grid-template-columns: 1fr 1fr; border: 0; padding: 0; background: var(--ground); border-radius: 10px; }
-.modes::before {
-  content: ""; position: absolute; inset: 4px 50% 4px 4px; border-radius: 7px; background: var(--ink);
-  transition: transform .3s var(--out);
-}
-.modes:has(label:last-child :checked)::before { transform: translateX(calc(100% + 4px)); }
-.modes label { position: relative; padding: .62em 0 .5em; text-align: center; font-weight: 700; cursor: pointer; transition: color .16s; }
-.modes label:has(:checked) { color: var(--deep); }
-.modes label:has(:focus-visible) { outline: 3px solid var(--fibre); outline-offset: 2px; border-radius: 10px; }
-.modes input { position: absolute; opacity: 0; }
-#how { color: var(--soft); min-height: 4.4em; text-wrap: pretty; }
-.start { display: grid; gap: .35em; font-weight: 700; transition: opacity .24s; }
-.start:has(:disabled) { opacity: .45; }
-select {
-  font: inherit; color: var(--ink); background: var(--ground); border: 1px solid var(--link);
-  border-radius: 8px; padding: .5em .6em .4em; width: 100%;
-}
-.now { margin-top: auto; }
-#total { white-space: nowrap; font-size: 3.4em; line-height: 1; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-#total small { font-size: .42em; font-weight: 600; letter-spacing: 0; }
-#step { min-height: 4.4em; margin-top: .5em; text-wrap: pretty; }
-input[type=range] { width: 100%; accent-color: var(--fibre); cursor: pointer; height: 24px; }
-.keys { display: grid; grid-template-columns: 1fr auto auto; gap: .5em; margin-top: .7em; }
-button {
-  font: inherit; font-weight: 700; min-height: 48px; padding: .35em 1em .2em; border-radius: 8px; cursor: pointer;
-  color: var(--ink); background: var(--ground); border: 1px solid var(--link); touch-action: manipulation;
-  transition: transform .16s var(--out), background-color .16s;
-}
-button:hover:not(:disabled) { background: var(--road); }
-button:active:not(:disabled) { transform: scale(.96); }
-button:disabled { opacity: .45; cursor: default; }
-#play { background: var(--fibre); border-color: var(--fibre); color: #2a1700; }
-#play:hover { background: #ffb95a; }
-:is(button, select, input):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-footer { font-size: .72em; color: var(--soft); }
+.tabs label:hover { background: var(--road); }
+.tabs label:has(:checked) { color: #2a1700; background: var(--fibre); border-color: var(--fibre); }
+.lengths, .sizes { margin-left: auto; }
+.sizes { align-items: center; }
+.sizes span { margin-right: .5em; color: var(--soft); }
+body:not(.density) .sizes, .density .lengths { display: none; }
+:is(.lengths, .sizes) label:has(:checked) { color: var(--deep); background: var(--ink); border-color: var(--ink); }
+.tabs label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.tabs input { position: absolute; opacity: 0; }
 
-main { position: relative; min-width: 0; min-height: 0; }
+main { display: grid; grid-template-columns: 1fr; min-height: 0; }
+.both main, .density main { grid-template-columns: 1fr 1fr; }
+.map { position: relative; overflow: hidden; min-width: 0; min-height: 0; }
+.both .map + .map { border-left: 2px solid var(--deep); }
+.map[hidden] { display: none; }
+.read { position: absolute; z-index: 1; top: 1.1em; left: 1.4em; pointer-events: none; }
+.read h2 { font-size: 1.1em; font-weight: 700; color: var(--soft); }
+.density :is(#back, #next, #count) { display: none; }
+body:not(.both) .read h2 { display: none; }
+.total { font-size: 3em; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; }
+.both .total { font-size: 2em; }
+.step { min-height: 1.3em; font-weight: 600; }
+.north path { fill: var(--soft); }
+.north text { font: 800 11px Overpass, sans-serif; fill: var(--ink); stroke: none; text-anchor: middle; }
+.credit { position: absolute; right: .8em; bottom: .4em; font-size: .72em; color: var(--soft); }
 /* The roads sit in their own layer, so animating the cables does not repaint them. */
 svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
 /* Stroke widths are in map metres. vector-effect: non-scaling-stroke looks the same but cuts playback to 25 fps. */
@@ -80,70 +74,122 @@ svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible
 .dot { fill: var(--ground); stroke: var(--soft); stroke-width: 4.5; transition: fill .24s, stroke .24s; }
 .on .dot { fill: var(--fibre); stroke: var(--spark); }
 .root .dot { fill: var(--ink); stroke: var(--fibre); stroke-width: 9; }
-.pick .site { cursor: pointer; }
-.pick .site:hover .dot { stroke: var(--fibre); stroke-width: 10.8; }
+.grow .site { cursor: pointer; }
+.site:focus { outline: none; }
+.grow .site:is(:hover, :focus-visible) .dot { stroke: var(--fibre); stroke-width: 10.8; }
 .hit { fill: transparent; }
 text { font-family: Overpass, sans-serif; paint-order: stroke; stroke: var(--ground); stroke-linejoin: round; }
-.name { font-size: 31px; font-weight: 700; fill: var(--ink); stroke-width: 6; }
-.cost { font-size: 24px; font-weight: 700; fill: var(--fibre); stroke-width: 6; text-anchor: middle; pointer-events: none; font-variant-numeric: tabular-nums; }
+.name { font-size: 35px; font-weight: 700; fill: var(--ink); stroke-width: 6; }
+.cost { font-size: 27px; font-weight: 700; fill: var(--fibre); stroke-width: 6; text-anchor: middle; pointer-events: none; font-variant-numeric: tabular-nums; }
 
-@media (max-height: 800px) { body { font-size: 15px; } }
-@media (max-width: 800px) {
-  body { height: auto; grid-template-columns: 1fr; overflow: auto; }
-  main { height: 100vw; order: -1; overflow: hidden; }
+.both .name { font-size: 42px; }
+.both .cost { display: none; }
+.both .dot { r: 16px; }
+
+.strip { display: grid; grid-template-columns: 1fr 1fr; padding: 0; }
+body:not(.both) .strip { display: none; }
+.strip p { display: flex; gap: 2.4em; padding: .8em 1.4em .1em; color: var(--soft); }
+.strip b { margin-left: .35em; font-size: 1.25em; color: var(--ink); }
+
+.bench { display: grid; grid-template-rows: auto repeat(3, minmax(0, 1fr)); gap: .9em; min-width: 0; min-height: 0; padding: 1.1em 2em 1em; }
+.bench[hidden] { display: none; }
+.bench + .bench { border-left: 2px solid var(--deep); }
+.bench h2 { font-size: 1.7em; font-weight: 800; }
+.bench h2 span { margin-left: .5em; font-size: .6em; font-weight: 500; color: var(--soft); }
+.lane { display: grid; grid-template-columns: 38% minmax(0, 1fr); gap: 1.4em; align-items: center; min-height: 0; }
+.lane canvas { width: 100%; height: 100%; min-height: 0; background: var(--deep); border-radius: 6px; }
+.lane h3 { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.15em; font-weight: 700; }
+.lane b { font-size: 1.5em; font-weight: 800; }
+.lane i { display: block; height: 1em; margin: .3em 0 .4em; border-radius: 0 4px 4px 0; background: var(--link); transform: scaleX(0); transform-origin: left; }
+.lane small { display: block; min-height: 1.3em; font-size: .9em; color: var(--soft); }
+.lane.best i { background: var(--fibre); }
+#status { color: var(--soft); }
+body:not(.density) #status, .density :is(#scrub) { display: none; }
+
+.keys { display: flex; align-items: center; gap: .6em; padding-block: .6em; }
+.keys output { min-width: 4.2em; text-align: right; font-weight: 700; }
+input[type=range] { flex: 1; min-width: 6em; margin-left: .8em; accent-color: var(--fibre); cursor: pointer; height: 24px; }
+button {
+  font: inherit; font-weight: 700; min-height: 44px; min-width: 5em; padding: .3em 1em .15em; border-radius: 6px; cursor: pointer;
+  color: var(--ink); background: var(--ground); border: 1px solid var(--road); touch-action: manipulation;
+  transition: transform .16s var(--out), background-color .16s;
+}
+button:hover:not(:disabled) { background: var(--road); }
+button:active:not(:disabled) { transform: scale(.96); }
+button:disabled { opacity: .45; cursor: default; }
+#play { min-width: 6.5em; background: var(--fibre); border-color: var(--fibre); color: #2a1700; }
+#play:hover { background: #ffb95a; }
+:is(button, input):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+@media (max-width: 900px) {
+  body { height: auto; min-height: 100dvh; overflow: auto; }
+  header { flex-wrap: wrap; gap: .6em 1.4em; padding-block: .6em; }
+  .map { height: 100vw; }
+  .both main, .density main, .strip { grid-template-columns: 1fr; }
+  .bench { grid-template-rows: auto repeat(3, 40vw); }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before { transition: none !important; }
+  *, *::before, *::after { transition: none !important; }
   .done .flow { animation: none; opacity: 0; }
 }
 </style>
 </head>
 <body>
-<aside>
-  <h1>Wiring the H&#8209;12 campus</h1>
-  <fieldset class="modes" aria-label="Algorithm">
+<header>
+  <h1>NUST H&#8209;12 fibre network</h1>
+  <fieldset class="tabs" aria-label="Algorithm">
     <label><input type="radio" name="mode" value="prim" checked>Prim</label>
     <label><input type="radio" name="mode" value="kruskal">Kruskal</label>
+    <label><input type="radio" name="mode" value="both">Both</label>
+    <label><input type="radio" name="mode" value="density">Sparse vs dense</label>
   </fieldset>
-  <p id="how"></p>
-  <fieldset class="modes" aria-label="Link lengths">
+  <fieldset class="tabs lengths" aria-label="Link lengths">
     <label><input type="radio" name="lengths" value="straight" checked>Estimated</label>
     <label><input type="radio" name="lengths" value="routed">Real paths</label>
   </fieldset>
-  <label class="start">Start from <select id="start" name="start"></select></label>
-  <div class="now">
-    <p id="total"></p>
-    <p id="step" aria-live="polite"></p>
-    <input type="range" id="scrub" min="0" step="0.01" value="0" aria-label="Progress">
-    <div class="keys">
-      <button id="play">Play</button>
-      <button id="back" aria-label="Step back">Back</button>
-      <button id="next" aria-label="Step forward">Step</button>
-    </div>
-  </div>
-  <footer><span id="note"></span> Map © OpenStreetMap contributors.</footer>
-</aside>
-<main><svg id="ground" viewBox="400 -1770 1630 1610" aria-hidden="true"></svg><svg id="map" viewBox="400 -1770 1630 1610" role="img" aria-label="Map of the campus sites and the cable links between them"></svg></main>
+  <fieldset class="tabs sizes" aria-label="Graph size">
+    <span>Vertices</span>
+    <label><input type="radio" name="size" value="500">500</label>
+    <label><input type="radio" name="size" value="1000" checked>1,000</label>
+    <label><input type="radio" name="size" value="2000">2,000</label>
+  </fieldset>
+</header>
+<main></main>
+<section class="strip" aria-label="Comparison">
+  <p><span>Links checked <b></b></span><span>Links ruled out <b></b></span></p>
+  <p><span>Links checked <b></b></span><span>Links ruled out <b></b></span></p>
+</section>
+<div class="keys">
+  <button id="play">Play</button>
+  <button id="back">Back</button>
+  <button id="next">Step</button>
+  <input type="range" id="scrub" min="0" step="0.01" value="0" aria-label="Progress">
+  <output id="count"></output>
+  <span id="status" role="status"></span>
+</div>
 
 <script src="data.js"></script>
 <script>
 const STEP_MS = 1100;
 const { sites } = DATA, n = sites.length, LAST = n - 1;
 const $ = id => document.getElementById(id);
-const svg = $("map"), still = matchMedia("(prefers-reduced-motion: reduce)");
-const metres = v => v.toLocaleString("en") + "\u00a0m";
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const metres = v => Math.round(v).toLocaleString("en") + "\u00a0m";
 const clamp = v => Math.min(1, Math.max(0, v));
 const ease = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
 const key = (u, v) => Math.min(u, v) + "-" + Math.max(u, v);
-// y grows north on the campus grid but down on screen.
-const P = i => [sites[i].x, -sites[i].y];
+// Campus grid (x east, y north) to screen (y down), turned by TURN degrees so the campus sits square.
+const TURN = 31.6, COS = Math.cos(TURN * Math.PI / 180), SIN = Math.sin(TURN * Math.PI / 180);
+const screen = ([x, y]) => [x * COS + y * SIN, x * SIN - y * COS];
+const P = i => screen([sites[i].x, sites[i].y]);
 
 // Label placement: [dx, dy, anchor]. Anything not listed is labelled up and to the right.
 const LABEL = {
-  "SEECS": [-24, 6, "end"], "NBS": [-6, 48, "middle"], "S3H": [4, 48, "middle"], "Central Library": [-10, 52, "middle"],
-  "Main Office": [22, 2, "start"], "RIMMS": [-20, -16, "end"], "Central Mosque": [-4, 50, "middle"], "IGIS": [24, 20, "start"],
-  "SADA": [18, 36, "start"], "ASAB": [-22, -8, "end"], "Concordia-1": [24, 6, "start"], "Girls Hostels": [18, 40, "start"],
-  "Main Gate": [-22, -16, "end"], "IESE": [-22, -8, "end"], "SMME": [24, 10, "start"], "Medical Centre": [0, 52, "middle"],
+  "SEECS": [-14, -22, "end"], "NBS": [20, -8, "start"], "S3H": [-10, 52, "middle"], "Girls Hostels": [34, 52, "middle"],
+  "NSTP": [24, 34, "start"], "Main Gate": [-8, -26, "end"], "Medical Centre": [0, 54, "middle"], "Main Office": [24, 6, "start"],
+  "Central Library": [-14, 44, "end"], "Sports Complex": [24, 12, "start"], "SMME": [24, 12, "start"], "Boys Hostels": [22, 46, "start"],
+  "Central Mosque": [-24, 10, "end"], "RIMMS": [-4, 52, "middle"], "IGIS": [10, 52, "middle"], "SADA": [12, -22, "start"],
+  "ASAB": [-22, 4, "end"], "IESE": [-22, -4, "end"], "Concordia-1": [24, 12, "start"],
 };
 
 function el(tag, attrs, parent) {
@@ -152,11 +198,11 @@ function el(tag, attrs, parent) {
   parent.append(e);
   return e;
 }
-const pathOf = pts => "M" + pts.map(([x, y]) => x + " " + -y).join("L");
+const pathOf = pts => "M" + pts.map(p => screen(p).map(v => v.toFixed(1)).join(" ")).join("L");
 // The line a link follows from u to v: straight, or along the campus paths.
 function route(u, v) {
   if (lengths === "straight") return [P(u), P(v)];
-  const line = DATA.routes[key(u, v)].map(([x, y]) => [x, -y]);
+  const line = DATA.routes[key(u, v)].map(screen);
   return u < v ? line : line.reverse();
 }
 const gap = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -173,119 +219,355 @@ function part(line, d) {
 }
 const draw = line => "M" + line.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L");
 
-// ---------------------------------------------------------------- static map
-el("path", { class: "roads", d: DATA.roads.map(pathOf).join("") }, $("ground"));
-el("path", { class: "boundary", d: pathOf(DATA.boundary) + "Z" }, $("ground"));
-const links = new Map(DATA.straight.edges.map(([u, v]) => [key(u, v), el("path", { class: "link" }, svg)]));
-const cableLayer = el("g", {}, svg), siteLayer = el("g", {}, svg), costLayer = el("g", {}, svg);
-const nodes = sites.map((s, i) => {
-  const [x, y] = P(i), [dx, dy, anchor] = LABEL[s.name] || [20, -18, "start"];
-  const g = el("g", { class: "site" }, siteLayer);
-  const ripple = el("circle", { class: "ripple", cx: x, cy: y, r: 0 }, g);
-  el("circle", { class: "dot", cx: x, cy: y, r: 13 }, g);
-  el("text", { class: "name", x: x + dx, y: y + dy, "text-anchor": anchor }, g).textContent = s.name;
-  el("circle", { class: "hit", cx: x, cy: y, r: 38 }, g);
-  g.addEventListener("click", () => { if (mode === "prim") { start = i; $("start").value = i; load(); play(LAST); } });
-  $("start").add(new Option(s.name, i));
-  return { g, ripple };
-});
+// ---------------------------------------------------------------- one map per algorithm
+let mode = "prim", lengths = "straight", start = 0;
+let pos = 0, target = 0, last = 0, frame = 0;   // pos 3.4 = 3 links laid, the 4th 40% laid
 
-// ---------------------------------------------------------------- one recorded run
-let mode = "prim", lengths = "straight", edges = [], start = 0, steps = [], cables = [];
-let pos = 0, target = 0, last = 0, frame = 0, shown = "";   // pos 3.4 = 3 links laid, the 4th 40% laid
-
-function load() {
-  stop();
-  const run = DATA[lengths];
-  edges = run.edges;
-  edges.forEach(([u, v]) => links.get(key(u, v)).setAttribute("d", draw(route(u, v))));
-  steps = mode === "prim"
-    ? run.prim[start].map(([u, v, w]) => ({ u, v, w, rejected: [] }))
-    : run.kruskal.map(({ edge: [u, v, w], rejected }) => ({ u, v, w, rejected }));
-  cableLayer.replaceChildren(); costLayer.replaceChildren();
-  cables = steps.map(({ u, v, w }) => {
-    const g = el("g", {}, cableLayer), line = route(u, v), whole = size(line), mid = part(line, whole / 2).at(-1);
-    // Kruskal lays a link from both ends at once, because it belongs to neither side.
-    const halves = (mode === "prim" ? [[line, whole]] : [[line, whole / 2], [line.slice().reverse(), whole / 2]])
-      .map(([along, reach]) => ({
-        along, reach, lines: ["glow", "cable"].map(c => el("path", { class: c }, g)), spark: el("circle", { class: "spark", r: 9 }, g),
-      }));
-    if (mode === "prim") el("path", { class: "flow", d: draw(line) }, g);
-    const cost = el("text", { class: "cost", x: mid[0], y: mid[1] + 8 }, costLayer);
-    cost.textContent = w;
-    return { g, halves, cost };
+const edge = DATA.boundary.map(screen), xs = edge.map(p => p[0]), ys = edge.map(p => p[1]), PAD = 25;
+const BOX = [Math.min(...xs) - PAD, Math.min(...ys) - PAD, Math.max(...xs) - Math.min(...xs) + 2 * PAD, Math.max(...ys) - Math.min(...ys) + 2 * PAD].map(Math.round).join(" ");
+function makeMap(algo) {
+  const box = document.createElement("section");
+  box.className = "map" + (algo === "prim" ? " grow" : "");
+  box.innerHTML = `<div class="read"><h2>${algo === "prim" ? "Prim" : "Kruskal"}</h2><p class="total"></p><p class="step"></p></div>
+    <svg viewBox="${BOX}" aria-hidden="true"></svg><svg viewBox="${BOX}" role="group" aria-label="Campus map"></svg>
+    <svg class="north" viewBox="0 0 24 32" role="img" aria-label="North" style="inset: auto; top: 1.2em; right: 1.4em; width: 2.4em; height: 3.2em; will-change: auto; transform: rotate(${TURN}deg)"><text x="12" y="10">N</text><path d="M12 12 18 30 12 26 6 30Z"/></svg>
+    <p class="credit">© OpenStreetMap contributors</p>`;
+  document.querySelector("main").append(box);
+  const [ground, svg] = box.querySelectorAll("svg");
+  el("path", { class: "roads", d: DATA.roads.map(pathOf).join("") }, ground);
+  el("path", { class: "boundary", d: pathOf(DATA.boundary) + "Z" }, ground);
+  const links = new Map(DATA.straight.edges.map(([u, v]) => [key(u, v), el("path", { class: "link" }, svg)]));
+  const cableLayer = el("g", {}, svg), siteLayer = el("g", {}, svg), costLayer = el("g", {}, svg);
+  const nodes = sites.map((s, i) => {
+    const [x, y] = P(i), [dx, dy, anchor] = LABEL[s.name] || [20, -18, "start"];
+    const g = el("g", { class: "site" }, siteLayer);
+    const ripple = el("circle", { class: "ripple", cx: x, cy: y, r: 0 }, g);
+    el("circle", { class: "dot", cx: x, cy: y, r: 13 }, g);
+    el("text", { class: "name", x: x + dx, y: y + dy, "text-anchor": anchor }, g).textContent = s.name;
+    el("circle", { class: "hit", cx: x, cy: y, r: 38 }, g);
+    if (algo === "prim") {
+      const grow = () => { start = i; restart(); begin(LAST); };
+      for (const [k, v] of Object.entries({ tabindex: 0, role: "button", "aria-label": `Start from ${s.name}` })) g.setAttribute(k, v);
+      g.addEventListener("click", grow);
+      g.addEventListener("keydown", e => { if (e.key === "Enter") grow(); });
+    }
+    return { g, ripple };
   });
-  svg.classList.toggle("pick", mode === "prim");
-  $("start").disabled = mode !== "prim";
-  $("how").textContent = mode === "prim"
-    ? "Start at one site. Keep adding the cheapest link that reaches a new site."
-    : "No starting point. Take the cheapest link anywhere, and skip any that would close a loop.";
-  $("note").textContent = lengths === "straight"
-    ? "Lines show which sites to connect, not the cable’s exact path. Lengths are 1.3 × straight-line distance."
-    : "Links follow mapped roads and paths, plus a few walkways traced from aerial images. Not surveyed on site.";
-  pos = target = 0; shown = "";
+  let steps = [], cables = [], edges = [];
+
+  function load() {
+    const run = DATA[lengths];
+    edges = run.edges;
+    edges.forEach(([u, v]) => links.get(key(u, v)).setAttribute("d", draw(route(u, v))));
+    steps = algo === "prim"
+      ? run.prim[start].map(([u, v, w]) => ({ u, v, w, rejected: [] }))
+      : run.kruskal.map(({ edge: [u, v, w], rejected }) => ({ u, v, w, rejected }));
+    cableLayer.replaceChildren(); costLayer.replaceChildren();
+    cables = steps.map(({ u, v, w }) => {
+      const g = el("g", {}, cableLayer), line = route(u, v), whole = size(line), mid = part(line, whole / 2).at(-1);
+      // Kruskal lays a link from both ends at once, because it belongs to neither side.
+      const halves = (algo === "prim" ? [[line, whole]] : [[line, whole / 2], [line.slice().reverse(), whole / 2]])
+        .map(([along, reach]) => ({
+          along, reach, lines: ["glow", "cable"].map(c => el("path", { class: c }, g)), spark: el("circle", { class: "spark", r: 9 }, g),
+        }));
+      if (algo === "prim") el("path", { class: "flow", d: draw(line) }, g);
+      const cost = el("text", { class: "cost", x: mid[0], y: mid[1] + 8 }, costLayer);
+      cost.textContent = w;
+      return { g, halves, cost };
+    });
+  }
+
+  // Everything on screen is a function of pos, so pausing, stepping and scrubbing need no extra state.
+  function render() {
+    const k = Math.min(Math.floor(pos), LAST), t = pos - k, done = pos >= LAST;
+    const joined = new Set(algo === "prim" ? [start] : []);
+    let total = 0;
+    steps.forEach(({ u, v, w }, i) => {
+      const p = ease(clamp((pos - i - .2) / .6)), { g, halves, cost } = cables[i];   // look, lay, land
+      if (cables[i].p !== p) {
+        g.style.display = p > 0 ? "" : "none";
+        for (const { along, reach, lines, spark } of halves) {
+          const laid = part(along, reach * p), tip = laid.at(-1), d = draw(laid);
+          lines.forEach(line => line.setAttribute("d", d));
+          spark.setAttribute("cx", tip[0]); spark.setAttribute("cy", tip[1]);
+          spark.style.display = p < 1 ? "" : "none";
+        }
+        cables[i].p = p;
+      }
+      cost.style.opacity = clamp((pos - i - .8) / .2);
+      total += w * p;
+      const land = clamp((pos - i - .75) / .6), ends = algo === "prim" ? [v] : [u, v];
+      if (p >= 1) { joined.add(u); joined.add(v); }
+      if (land > 0 && land < 1 || i === k) ends.forEach(e => {
+        nodes[e].ripple.setAttribute("r", 13 + 50 * land);
+        nodes[e].ripple.style.opacity = land > 0 ? 1 - land : 0;
+      });
+    });
+    if (pos === 0 || done) nodes.forEach(({ ripple }) => ripple.style.opacity = 0);
+    nodes.forEach(({ g }, i) => {
+      g.classList.toggle("on", joined.has(i));
+      g.classList.toggle("root", algo === "prim" && i === start);
+    });
+    const rejected = new Set(!done && t > 0 && t < .55 ? steps[k].rejected.map(([u, v]) => key(u, v)) : []);
+    edges.forEach(([u, v]) => {
+      const line = links.get(key(u, v));
+      line.classList.toggle("open", algo === "prim" && !done && joined.has(u) !== joined.has(v));
+      line.classList.toggle("rejected", rejected.has(key(u, v)));
+    });
+    svg.classList.toggle("done", done);
+    box.querySelector(".total").textContent = metres(total);
+    const now = steps[k], step = pos === 0 && algo === "prim" ? "Click a site to start" : pos === 0 || done ? "" : `${sites[now.u].name} → ${sites[now.v].name}\u2002·\u2002${metres(now.w)}`;
+    const out = box.querySelector(".step");
+    if (out.textContent !== step) out.textContent = step;
+
+    // Work done so far. Prim checks a link when its first end joins, and rules it out once both ends
+    // are in the tree. Kruskal checks links cheapest first and rules out those that close a loop.
+    if (pos === 0) return [0, 0];
+    const laid = Math.floor(pos + .2);   // a link counts once it has landed
+    if (algo === "prim") {
+      const checked = edges.filter(([u, v]) => joined.has(u) || joined.has(v)).length;
+      return [checked, edges.filter(([u, v]) => joined.has(u) && joined.has(v)).length - (joined.size - 1)];
+    }
+    const skipped = steps.slice(0, pos > k ? k + 1 : k).reduce((sum, s) => sum + s.rejected.length, 0);
+    return [Math.min(laid, LAST) + skipped, skipped];
+  }
+  return { algo, box, load, render };
+}
+const maps = ["prim", "kruskal"].map(makeMap);
+
+// ---------------------------------------------------------------- sparse vs dense, run live
+// The server runs the project's Python code and streams what happens. The drawings show the main work
+// of each algorithm on a 40-vertex example, played over roughly the time the real run takes.
+const NAMES = {
+  kruskal: ["Kruskal", o => o.sort_comparisons, "comparisons to sort the edges"],
+  prim_heap: ["Prim, heap", o => o.heap_pushes, "heap pushes"],
+  prim_matrix: ["Prim, matrix", o => o.cells_scanned, "matrix cells scanned"],
+};
+const time = ms => ms < 100 ? ms.toFixed(1) + "\u00a0ms" : ms < 1000 ? Math.round(ms) + "\u00a0ms" : (ms / 1000).toFixed(2) + "\u00a0s";
+const css = getComputedStyle(document.documentElement), ink = name => css.getPropertyValue("--" + name).trim();
+const C = Object.fromEntries(["road", "link", "ink", "fibre", "soft"].map(c => [c, ink(c)]));
+let vertices = 1000, running = false;
+
+// Kruskal: the edge costs as bars, merge-sorted pass by pass, then scanned from cheapest to dearest.
+function sortDrawing({ n, edges, trees }) {
+  const m = edges.length, tree = new Set(trees.kruskal.map(e => key(e[0], e[1])));
+  const passes = [edges.slice()];
+  for (let width = 2; width < 2 * m; width *= 2) {
+    const before = passes.at(-1), after = [];
+    for (let i = 0; i < m; i += width) after.push(...before.slice(i, i + width).sort((a, b) => a[2] - b[2]));
+    passes.push(after);
+  }
+  const top = Math.max(...edges.map(e => e[2])), work = passes.length * m;      // the last m steps are the scan
+  return (g, w, h, p) => {
+    const done = Math.min(work, Math.floor(p * work)), pass = Math.floor(done / m), at = done % m;
+    let now = passes.at(-1);
+    const scanning = pass >= passes.length - 1;
+    if (!scanning) {
+      const width = 2 ** (pass + 1), from = Math.floor(at / width) * width, next = passes[pass + 1];
+      const merged = new Set(next.slice(from, at));
+      now = [...next.slice(0, at), ...passes[pass].slice(from, from + width).filter(e => !merged.has(e)), ...passes[pass].slice(from + width)];
+    }
+    const seen = done >= work ? m : at, step = w / m;
+    now.forEach((e, i) => {
+      const chosen = scanning && i < seen && tree.has(key(e[0], e[1])), tall = 4 + e[2] / top * (h - 4);
+      g.fillStyle = chosen ? C.fibre : p > 0 && p < 1 && Math.abs(i - at) * step < 2 ? C.ink : C.link;
+      g.fillRect(i * step, h - tall, Math.max(step * .78, .6), tall);
+    });
+  };
+}
+
+// Heap Prim: each vertex that joins looks along its own edges, then the cheapest known edge is added.
+function growDrawing({ n, edges, trees }) {
+  const near = Array.from({ length: n }, () => []);
+  edges.forEach(([u, v]) => { near[u].push(v); near[v].push(u); });
+  const joined = [0], links = trees.prim_heap.map(([u, v]) => {
+    if (!joined.includes(u)) [u, v] = [v, u];
+    joined.push(v);
+    return [u, v];
+  });
+  const ends = [];
+  joined.reduce((sum, v) => (ends.push(sum + near[v].length), sum + near[v].length), 0);
+  return (g, w, h, p) => {
+    const R = Math.min(w, h) / 2 - 8, at = i => [w / 2 + Math.sin(i / n * 2 * Math.PI) * R, h / 2 - Math.cos(i / n * 2 * Math.PI) * R];
+    const lines = (pairs, colour, width) => {
+      g.beginPath();
+      pairs.forEach(([u, v]) => { g.moveTo(...at(u)); g.lineTo(...at(v)); });
+      g.strokeStyle = colour; g.lineWidth = width; g.stroke();
+    };
+    const done = p * ends.at(-1), k = p >= 1 ? n : p === 0 ? 0 : ends.findIndex(e => done < e);
+    lines(edges, C.road, .6);
+    if (p > 0 && p < 1) lines(near[joined[k]].slice(0, done - (ends[k - 1] || 0) + 1).map(v => [joined[k], v]), C.ink, 1);
+    lines(links.slice(0, k), C.fibre, 2.2);
+    for (let i = 0; i < n; i++) {
+      g.beginPath(); g.arc(...at(i), 2.6, 0, 7);
+      g.fillStyle = p > 0 && joined.indexOf(i) <= k ? C.fibre : C.soft; g.fill();
+    }
+  };
+}
+
+// Matrix Prim: one row per vertex that joins, one look at every vertex still outside, edge or not.
+function scanDrawing({ n, edges, trees }) {
+  const has = new Set(edges.map(([u, v]) => key(u, v))), joined = [0];
+  const picks = trees.prim_matrix.map(([u, v]) => { if (!joined.includes(u)) [u, v] = [v, u]; joined.push(v); return [u, v]; });
+  const cells = [];
+  joined.forEach((u, k) => { for (let v = 0; v < n; v++) if (!joined.slice(0, k + 1).includes(v)) cells.push([u, v, k]); });
+  return (g, w, h, p) => {
+    const size = Math.min(w, h) - 8, c = size / n, x = (w - size) / 2, y = (h - size) / 2, done = Math.floor(p * cells.length);
+    const cell = (u, v, colour) => { g.fillStyle = colour; g.fillRect(x + v * c, y + u * c, c * .82, c * .82); };
+    for (let u = 0; u < n; u++) for (let v = 0; v < n; v++) if (u !== v) cell(u, v, has.has(key(u, v)) ? C.road : "#0c3a78");
+    const k = done < cells.length ? cells[done][2] : n;
+    cells.slice(0, done).forEach(([u, v, step]) => cell(u, v, step === k ? C.ink : C.link));
+    picks.slice(0, k).forEach(([u, v]) => cell(u, v, C.fibre));
+  };
+}
+const DRAWINGS = { kruskal: sortDrawing, prim_heap: growDrawing, prim_matrix: scanDrawing };
+
+function makeBench(family) {
+  const box = document.createElement("section"), data = DATA.density[family];
+  box.className = "bench";
+  box.innerHTML = `<h2>${family === "sparse" ? "Sparse" : "Dense"}<span></span></h2>` + Object.entries(NAMES).map(([, [name]]) =>
+    `<div class="lane"><canvas role="img" aria-label="${name} on a small ${family} example"></canvas><div><h3>${name}<b></b></h3><i></i><small></small></div></div>`).join("");
+  document.querySelector("main").append(box);
+  const lanes = Object.keys(NAMES).map((name, i) => {
+    const lane = box.querySelectorAll(".lane")[i], canvas = lane.querySelector("canvas");
+    return { name, lane, canvas, draw: DRAWINGS[name](data), began: 0, ms: null, ops: null, p: 0 };
+  });
+  const about = text => box.querySelector("h2 span").textContent = text;
+  let edgesText = "";
+
+  function reset() {
+    lanes.forEach(l => Object.assign(l, { began: 0, ms: null, ops: null, p: 0 }));
+    about(""); paint(0, performance.now());
+  }
+  function paint(elapsed, now) {
+    const spent = l => l.ms ?? (l.began ? now - l.began : 0);
+    const longest = Math.max(1, ...lanes.map(spent)), finished = lanes.every(l => l.ms !== null);
+    const best = Math.min(...lanes.map(l => l.ms ?? Infinity));
+    for (const l of lanes) {
+      if (l.began && l.p < 1) {
+        const length = Math.max(900, data.pace[vertices][l.name]);
+        // Once the real run is over, an unfinished drawing wraps up within half a second.
+        l.p = Math.min(1, l.p + elapsed / (l.ms !== null && length > 900 ? 500 : length));
+        if (l.ms === null) l.p = Math.min(l.p, .98);
+      }
+      l.lane.querySelector("b").textContent = l.began ? time(spent(l)) : "";
+      l.lane.querySelector("i").style.transform = `scaleX(${spent(l) / longest})`;
+      l.lane.querySelector("small").textContent = l.ops === null ? "" : `${l.ops.toLocaleString("en")} ${NAMES[l.name][2]}`;
+      l.lane.classList.toggle("best", finished && l.ms <= best * 1.1);     // within 10% counts as a tie
+      const { canvas } = l, scale = devicePixelRatio, w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!w) continue;
+      if (canvas.width !== Math.round(w * scale) || canvas.height !== Math.round(h * scale)) {
+        canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale); l.drawn = null;
+      }
+      if (l.drawn === l.p) continue;
+      const g = canvas.getContext("2d");
+      g.setTransform(scale, 0, 0, scale, 0, 0);
+      g.clearRect(0, 0, w, h);
+      g.translate(6, 6);
+      l.draw(g, w - 12, h - 12, still.matches && l.p < 1 ? 0 : l.p);
+      l.drawn = l.p;
+    }
+    return lanes.some(l => l.began && l.p < 1);
+  }
+  function handle(e) {
+    const l = lanes.find(l => l.name === e.algorithm);
+    if (e.event === "generate") about("Generating…");
+    if (e.event === "graph") about(edgesText = `${vertices.toLocaleString("en")} vertices, ${e.m.toLocaleString("en")} edges`);
+    if (e.event === "start") l.began = performance.now();
+    if (e.event === "done") { l.ms = e.ms; l.ops = NAMES[l.name][1](e.ops); }
+    if (e.event === "checked") about(edgesText + (e.agree ? `, MST weight ${e.total.toLocaleString("en")}` : ", TOTALS DIFFER"));
+  }
+  return { family, box, reset, paint, handle };
+}
+const benches = ["sparse", "dense"].map(makeBench);
+
+async function run() {
+  if (running) return;
+  running = true;
+  $("status").textContent = "";
+  benches.forEach(b => b.reset());
+  document.querySelectorAll("[name=size]").forEach(r => r.disabled = true);
+  render();
+  let last = performance.now();
+  requestAnimationFrame(function loop(now) {
+    const busy = benches.map(b => b.paint(Math.max(0, now - last), now)).some(Boolean);
+    last = now;
+    if (running || busy) requestAnimationFrame(loop);
+  });
+  try {
+    const reply = await fetch(`run?n=${vertices}`);
+    if (!reply.ok) throw new Error(reply.status);
+    const reader = reply.body.pipeThrough(new TextDecoderStream()).getReader();
+    for (let text = ""; ;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const lines = (text + value).split("\n");
+      text = lines.pop();
+      for (const e of lines.map(line => JSON.parse(line))) benches.find(b => b.family === e.family).handle(e);
+    }
+  } catch {
+    $("status").textContent = "Live runs need the demo server: python3 src/demo_server.py";
+  }
+  running = false;
+  document.querySelectorAll("[name=size]").forEach(r => r.disabled = false);
   render();
 }
+addEventListener("resize", () => { if (mode === "density") benches.forEach(b => b.paint(0, performance.now())); });
 
-// Everything on screen is a function of pos, so pausing, stepping and scrubbing need no extra state.
+// ---------------------------------------------------------------- page
+const counters = [...document.querySelectorAll(".strip p")].map(p => p.querySelectorAll("b"));
 function render() {
-  const k = Math.min(Math.floor(pos), LAST), t = pos - k, done = pos >= LAST;
-  const joined = new Set(mode === "prim" ? [start] : []);
-  let total = 0;
-  steps.forEach(({ u, v, w }, i) => {
-    const p = ease(clamp((pos - i - .2) / .6)), { g, halves, cost } = cables[i];   // look, lay, land
-    if (cables[i].p !== p) g.style.display = p > 0 ? "" : "none";
-    if (cables[i].p !== p) for (const { along, reach, lines, spark } of halves) {
-      const laid = part(along, reach * p), tip = laid.at(-1), d = draw(laid);
-      lines.forEach(line => line.setAttribute("d", d));
-      spark.setAttribute("cx", tip[0]); spark.setAttribute("cy", tip[1]);
-      spark.style.display = p < 1 ? "" : "none";
-    }
-    cables[i].p = p;
-    cost.style.opacity = clamp((pos - i - .8) / .2);
-    total += w * p;
-    const land = clamp((pos - i - .75) / .6), ends = mode === "prim" ? [v] : [u, v];
-    if (p >= 1) { joined.add(u); joined.add(v); }
-    if (land > 0 && land < 1 || i === k) ends.forEach(e => {
-      nodes[e].ripple.setAttribute("r", 13 + 50 * land);
-      nodes[e].ripple.style.opacity = land > 0 ? 1 - land : 0;
-    });
+  if (mode === "density") {
+    benches.forEach(b => b.paint(0, performance.now()));
+    $("play").textContent = running ? "Running" : "Run";
+    $("play").disabled = running;
+    return;
+  }
+  $("play").disabled = false;
+  maps.forEach(({ algo, render }, i) => {
+    if (mode === "both" || mode === algo) render().forEach((value, j) => counters[i][j].textContent = value);
   });
-  if (pos === 0 || done) nodes.forEach(({ ripple }) => ripple.style.opacity = 0);
-  nodes.forEach(({ g }, i) => {
-    g.classList.toggle("on", joined.has(i));
-    g.classList.toggle("root", mode === "prim" && i === start);
-  });
-
-  const rejected = new Set(!done && t > 0 && t < .55 ? steps[k].rejected.map(([u, v]) => key(u, v)) : []);
-  edges.forEach(([u, v]) => {
-    const line = links.get(key(u, v));
-    line.classList.toggle("open", mode === "prim" && !done && joined.has(u) !== joined.has(v));
-    line.classList.toggle("rejected", rejected.has(key(u, v)));
-  });
-  svg.classList.toggle("done", done);
-  $("total").innerHTML = Math.round(total).toLocaleString("en") + "<small> m of cable</small>";
+  const done = pos >= LAST;
   $("scrub").value = pos;
+  const laid = Math.min(LAST, Math.floor(pos + .2));
+  $("count").textContent = `${laid} link${laid === 1 ? "" : "s"}`;
   $("back").disabled = pos === 0;
   $("next").disabled = done;
-
-  const say = caption(k, done);
-  if (say !== shown) $("step").textContent = shown = say;
   $("play").textContent = frame && target === LAST ? "Pause" : done ? "Replay" : "Play";
 }
+function restart() {
+  stop();
+  pos = target = 0;
+  for (const m of ["both", "density"]) document.body.classList.toggle(m, mode === m);
+  benches.forEach(b => b.box.hidden = mode !== "density");
+  maps.forEach(m => { m.box.hidden = mode !== "both" && mode !== m.algo; m.load(); });
+  render();
+  ready = compute();
+}
 
-function caption(k, done) {
-  if (done) return mode === "prim"
-    ? `All ${n} sites connected. The total is the same from every starting site.`
-    : `All ${n} sites connected. Prim reaches the same total.`;
-  if (pos === 0) return mode === "prim" ? "Click any site on the map to grow the network from there." : `${n} separate sites, ${edges.length} possible links.`;
-  const { u, v, w, rejected } = steps[k], link = `Link ${k + 1} of ${LAST}: ${sites[u].name} to ${sites[v].name}, ${metres(w)}.`;
-  return rejected.length ? `${link} Skipped ${rejected.length} cheaper ${rejected.length > 1 ? "links that close loops" : "link that closes a loop"}.` : link;
+// Run the project's Prim and Kruskal on the campus files as they are now. Without the demo server
+// the page keeps the steps saved in data.js.
+let ready = null;
+async function compute() {
+  const asked = [lengths, start];
+  try {
+    const reply = await fetch(`campus?lengths=${lengths}&start=${start}`);
+    if (!reply.ok) return;
+    const { edges, prim, kruskal } = await reply.json();
+    Object.assign(DATA[asked[0]], { edges, kruskal });
+    DATA[asked[0]].prim[asked[1]] = prim;
+  } catch { return; }
+  if (asked[0] === lengths && asked[1] === start) { maps.forEach(m => m.load()); render(); }
 }
 
 // ---------------------------------------------------------------- playback
+async function begin(to) {
+  const run = ready;
+  await run;
+  if (run === ready) play(to);     // otherwise something else was chosen meanwhile
+}
 function tick(now) {
-  pos = Math.min(target, pos + Math.min(now - last, 100) / STEP_MS);
+  pos = Math.min(target, pos + clamp((now - last) / 100) * 100 / STEP_MS);
   last = now;
   frame = pos < target ? requestAnimationFrame(tick) : 0;
   render();
@@ -300,30 +582,31 @@ function play(to) {
   render();
 }
 function toggle() {
+  if (mode === "density") return run();
   if (frame && target === LAST) { stop(); return render(); }
-  if (pos >= LAST) pos = 0;
-  play(LAST);
+  if (pos >= LAST || pos === 0) restart();
+  begin(LAST);
 }
-const next = () => { if (pos < LAST) play(Math.floor(pos) + 1); };
-const back = () => { stop(); pos = Math.max(0, Math.ceil(pos) - 1); render(); };
+const next = () => { if (mode !== "density" && pos < LAST) begin(Math.floor(pos) + 1); };
+const back = () => { if (mode === "density") return; stop(); pos = Math.max(0, Math.ceil(pos) - 1); render(); };
 
 $("play").onclick = toggle;
 $("next").onclick = next;
 $("back").onclick = back;
 $("scrub").max = LAST;
 $("scrub").oninput = e => { stop(); pos = +e.target.value; render(); };
-$("start").onchange = e => { start = +e.target.value; load(); };
-document.querySelectorAll("[name=mode]").forEach(r => r.onchange = () => { mode = r.value; load(); });
-document.querySelectorAll("[name=lengths]").forEach(r => r.onchange = () => { lengths = r.value; load(); });
+document.querySelectorAll("[name=mode]").forEach(r => r.onchange = () => { mode = r.value; restart(); });
+document.querySelectorAll("[name=lengths]").forEach(r => r.onchange = () => { lengths = r.value; restart(); });
+document.querySelectorAll("[name=size]").forEach(r => r.onchange = () => { vertices = +r.value; benches.forEach(b => b.reset()); });
 addEventListener("keydown", e => {
   if (e.target.matches("input, select") || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === " " && !e.target.matches("button")) { e.preventDefault(); toggle(); }
   if (e.key === "ArrowRight") next();
   if (e.key === "ArrowLeft") back();
 });
-$("start").value = 0;
-document.querySelector("[value=prim]").checked = document.querySelector("[value=straight]").checked = true;   // browsers restore the old choice on reload
-load();
+// Browsers restore old form choices on reload.
+for (const v of ["prim", "straight", "1000"]) document.querySelector(`[value="${v}"]`).checked = true;
+restart();
 </script>
 </body>
 </html>

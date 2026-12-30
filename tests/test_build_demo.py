@@ -22,6 +22,12 @@ def test_every_start_grows_one_tree_to_the_same_links():
             assert {(min(u, v), max(u, v), w) for u, v, w in steps} == kruskal
 
 
+def test_example_trees_agree():
+    for example in build_demo.density().values():
+        totals = {sum(w for _, _, w in tree) for tree in example["trees"].values()}
+        assert len(totals) == 1 and all(len(t) == example["n"] - 1 for t in example["trees"].values())
+
+
 def test_data_file_is_up_to_date():
     text = build_demo.OUT.read_text(encoding="utf-8")
     saved = json.loads(text[text.index("{"):].rstrip().rstrip(";"))
